@@ -3,7 +3,17 @@
 > 本机已确认：`git` 可用、可访问 `github.com`（HTTPS）、没有 GitHub 账号凭据、没有 `gh` CLI。
 > 下面两种方式二选一，**推荐方式 A**。
 
-## 方式 A：网页建仓库 + PAT（推荐，10 分钟）
+## 方式 A+：一键脚本（推荐，省去手敲命令）
+
+先按上面第 1、2 步建好私有仓库并生成 PAT，然后运行：
+
+```powershell
+powershell -ExecutionPolicy Bypass -File D:\ds_work\dsh-config-kit\publish.ps1
+```
+
+脚本会交互式询问：GitHub 用户名 → 仓库（`owner/repo`）→ PAT（输入不回显）。它只用临时 `GIT_ASKPASS` 把 PAT 传给 git，推送后立即删除；remote URL 只保存用户名，不保存 token。
+
+## 方式 A：网页建仓库 + PAT（手动命令）
 
 ### 1. 建一个私有仓库
 
