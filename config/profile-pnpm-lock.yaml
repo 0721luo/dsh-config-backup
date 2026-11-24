@@ -38,6 +38,9 @@ importers:
       '@wxg-prc-cpg/browser-skill-dsh-plugin':
         specifier: ^0.3.3
         version: 0.3.3(@deepseek-ai/schemastery@3.18.4)
+      dsh-auto-memory-wh:
+        specifier: 1.0.2
+        version: 1.0.2
       dsh-computer-use-win:
         specifier: 0.6.1
         version: 0.6.1(@deepseek-ai/schemastery@3.18.4)
@@ -153,6 +156,19 @@ packages:
   argparse@2.0.1:
     resolution: {integrity: sha512-8+9WqebbFzpX9OR+Wa6O29asIogeRMzcGtAINdpMHHyAg10f05aSFVBbcEqGf/PXw1EjAZ+q2/bEBg3DvurK3Q==}
 
+  dsh-auto-memory-wh@1.0.2:
+    resolution: {integrity: sha512-Nf9gem0sDWaWhBRhwkVIRmk37M3Kou65+NXWF1VogosbwOoM2qZ9kOOUTqJZLk4wouOrTQ/dLCNtUY4QnhPaUA==}
+    engines: {dsh: '>=0.2.1-rc.5 <1.0.0', node: ^22.19.0 || >=24.0.0}
+    peerDependencies:
+      '@deepseek-ai/cordis': '>=4.0.2 <5.0.0'
+      '@deepseek-ai/dsh-agent': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+      '@deepseek-ai/dsh-atomic-write': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+      '@deepseek-ai/dsh-home-paths': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+      '@deepseek-ai/dsh-llm': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+      '@deepseek-ai/dsh-session': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+      '@deepseek-ai/dsh-system-prompt': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+      '@deepseek-ai/dsh-tools': 0.1.5-rc.2 || 0.2.1-rc.5 || 0.2.2-rc.3 || 0.2.2-rc.4 || 0.2.2-rc.5
+
   dsh-computer-use-win@0.6.1:
     resolution: {integrity: sha512-qy8XK+f8iEdHnrVnTfpDWkhsdDSd3uW9IiT1ZeuO05Pkym/lGU7oP6PVDUtH8yZU+2N9cqZfE2NdNWColgLXgg==}
     engines: {node: '>=22'}
@@ -229,6 +245,11 @@ packages:
     resolution: {integrity: sha512-dawhEbhvd5hxivKZSvv/mAQGO3mwZYESyctOvIIZ/H3DvQJzUM2UoFQsij0fg7hIClQ/GEQgg+2259UcFwhpMQ==}
     engines: {node: '>=20.0.0'}
 
+  yaml@2.9.1:
+    resolution: {integrity: sha512-3NxN8+78OdzbT7C/WjGsyfPAtJaN3FNDsWxv7Y7mcDsT/oOmgW8BpyQQFFBnvZE3j9Y2Sdz1ULFLezL7Eb2yFw==}
+    engines: {node: '>= 14.6'}
+    hasBin: true
+
 snapshots:
 
   '@deepseek-ai/cosmokit@1.8.5': {}
@@ -274,6 +295,11 @@ snapshots:
       '@deepseek-ai/schemastery': 3.18.4
 
   argparse@2.0.1: {}
+
+  dsh-auto-memory-wh@1.0.2:
+    dependencies:
+      '@deepseek-ai/schemastery': 3.18.4
+      yaml: 2.9.1
 
   dsh-computer-use-win@0.6.1(@deepseek-ai/schemastery@3.18.4):
     optionalDependencies:
@@ -323,3 +349,5 @@ snapshots:
       '@wreq-js/binding-linux-x64-musl': 3.2.0
       '@wreq-js/binding-win32-arm64-msvc': 3.2.0
       '@wreq-js/binding-win32-x64-msvc': 3.2.0
+
+  yaml@2.9.1: {}

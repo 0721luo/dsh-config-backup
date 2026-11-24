@@ -18,6 +18,7 @@
 - `@local/dsh-config-autobackup`：创造模式（cordis preset）会话触发配置快照到 `D:\ds_work\dsh-config-backup\snapshots`，保留最近 10 份。
 - 技能 `vague-requirement-sop`：模糊需求补全 SOP（8 阶段 + 3 个人工检查点 + loop）。
 - 备份工具：`D:\ds_work\dsh-config-kit\`（backup / build-repo / publish.ps1 / verify-backup / apply-cu-patch）。
+- `dsh-auto-memory-wh@1.0.2`（第三方 MIT）：2026-11-25 安装，方案 A 试用中；数据目录 `~/.dsh/memory-wh`；与 `@local/dsh-memory` 并存（对照），**需重启 DSH 后生效**；2026-12-02 10:00 审查效果。
 - CU 优化补丁：`patches/`；重装插件后运行 `apply-cu-patch.ps1` 重放。
 
 ## Computer Use 现状
