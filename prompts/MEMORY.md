@@ -6,7 +6,7 @@
 ## 用户与环境
 
 - 用户 GitHub：`0721luo`；备份仓库：https://github.com/0721luo/dsh-config-backup（Private）。
-- DSH 安装：`C:\Users\luoyi\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh`（0.2.2-rc.3）；Web GUI：http://127.0.0.1:3080。
+- DSH 安装：`C:\Users\luoyi\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh`（**0.2.2-rc.5**，2026-11-25 升级）；Web GUI：http://127.0.0.1:3080。
 - Profile：`C:\Users\luoyi\.dsh\profiles\web`；工作区：`D:\ds_work`。
 - 用户偏好：所有面向用户内容用简体中文；NapCat 与 jet-hub 保留；改动以系统安全与 DSH 稳定为前提；模糊需求先走 SOP。
 
@@ -27,5 +27,6 @@
 
 ## 待办
 
-- DSH 升级到 0.2.2-rc.5（命令见 `dsh-audit-2026-11-25/03-DSH升级与恢复说明.md`），升级后重跑备份与 verify。
+- DSH 已于 2026-11-25 升级到 0.2.2-rc.5，`post-upgrade-check.mjs` 自检 `ok:true`；`dsh-find-plugin` 因 dsh-tools 版本要求被跳过（预期）。
+- 升级后 CU 工具正常，但插件提示 `hostBridgeUnverified: 0.2.2-rc.5`；若桌面操作异常，重装 `dsh-computer-use-win` 并运行 `apply-cu-patch.ps1`。
 - 安全整改中“只报告未执行”的项：明文 NapCat token、credentials 备份、ACL、自动领券（用户要求保留 NapCat/jet-hub，未改行为）。

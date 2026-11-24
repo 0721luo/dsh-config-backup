@@ -1,6 +1,6 @@
 # DSH 定制与 Computer Use 优化：最终交付说明
 
-> 日期：2026-11-25。本机 DSH 0.2.2-rc.3，Web profile，工作区 `D:\ds_work`。
+> 日期：2026-11-25。本机 DSH **0.2.2-rc.5**（当日从 rc.3 升级，自检通过），Web profile，工作区 `D:\ds_work`。
 > 仓库：https://github.com/0721luo/dsh-config-backup（Private）。所有改动前均已备份，回滚点见文末。
 
 ## 一、完成矩阵
@@ -12,7 +12,7 @@
 | ③ | 模糊需求补全/SOP 框架 | ✅ 技能 `vague-requirement-sop`（8 阶段、3 个人工检查点、loop、默认假设表） | 技能目录中出现，触发词可用 |
 | ④ | Computer Use token 优化 | ✅ 工具 26→13；observe -40%；batch 收尾 -70%；compact 树 -38%；右键菜单自动观察；OCR 升格 elementId；OCR 编译修复 | 见 `patches/CU-OPTIMIZATION.md` 的实测表 |
 | ⑤ | 配置备份到 GitHub + 创造模式自动备份 | ✅ 私有仓库已推送；`@local/dsh-config-autobackup` 已触发 3 次快照 | 远程 `main=2d2bb82`；快照 `creator-session:cordis` |
-| ⑥ | 评估并更新 DSH | ⏳ 评估完成；升级命令已给，由用户执行（会终止当前进程） | `docs/03-DSH升级与恢复说明.md` |
+| ⑥ | 评估并更新 DSH | ✅ 已升级到 0.2.2-rc.5；`post-upgrade-check.mjs` 自检 `ok:true`；`dsh-find-plugin` 被跳过（预期） | 自检 JSON：版本 rc.5、18 bundles、8 本地插件、CU 补丁在、memory 在、dump-config 通过 |
 | + | 跨会话长期记忆 | ✅ `@local/dsh-memory` + `~/.dsh/memory/long-term.md`，改文件下一轮生效 | 子代理确认其系统提示含记忆段 |
 
 ## 二、新增组件
@@ -39,7 +39,7 @@
 
 ## 四、已知限制与未执行项
 
-- **DSH 升级未执行**（用户执行）：`npm install -g @deepseek-ai/dsh@0.2.2-rc.5`，完全退出后重开；升级后插件兼容性需复核。
+- **DSH 已升级到 0.2.2-rc.5**：`post-upgrade-check.mjs` 自检 `ok:true`；`dsh-find-plugin` 因 `dsh-tools` 版本范围不匹配被跳过（预期，可在设置中停用）；CU 插件提示 `hostBridgeUnverified: 0.2.2-rc.5`，工具实测可用。
 - 安全整改仅报告、未改行为（用户要求保留 NapCat / jet-hub）：明文 OneBot token、`.credentials.yaml` 备份、ACL、自动领券。
 - CU 右键菜单依赖菜单在 600ms 内出现；自绘菜单可能仍读不到，可退回 OCR。
 - compact 树省略空字段与默认布尔，依赖固定字段时用 `detailLevel:"full"`。
