@@ -158,8 +158,8 @@ async function main() {
   // 审查报告
   const docsDir = path.join(REPO, 'docs')
   await mkdir(docsDir, { recursive: true })
-  for (const name of ['01-DSH默认提示词-插件-Skill审查报告.md', '02-ComputerUse-全流程与Token优化方案.md', 'FINAL-REPORT.md']) {
-    const src = name === 'FINAL-REPORT.md' ? path.join(KIT, 'docs', name) : path.join('D:', 'ds_work', 'dsh-audit-2026-11-25', name)
+  for (const name of ['01-DSH默认提示词-插件-Skill审查报告.md', '02-ComputerUse-全流程与Token优化方案.md', 'FINAL-REPORT.md', 'UPGRADE-PREFLIGHT.md']) {
+    const src = name === 'FINAL-REPORT.md' || name === 'UPGRADE-PREFLIGHT.md' ? path.join(KIT, 'docs', name) : path.join('D:', 'ds_work', 'dsh-audit-2026-11-25', name)
     if (existsSync(src)) await cp(src, path.join(docsDir, name), { force: true })
   }
 
