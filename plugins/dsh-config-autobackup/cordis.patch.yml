@@ -1,0 +1,3 @@
+- insert:
+    - id: config-autobackup
+      name: '@local/dsh-config-autobackup'

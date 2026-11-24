@@ -1,0 +1,80 @@
+# A股量化模式：一个面向因子研究的研究员预设。
+# 与 standard 的差别：更强的角色约束（怀疑、证据、成本、样本外），
+# 工具集保留 shell / 文件 / 技能 / 网络，去掉子代理与计划模式，避免研究流程被脚手架打断。
+- insert:
+    - id: preset-ashare
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: ashare
+        name: A股量化
+        description: A 股量化研究：PIT 数据底座、因子体检、含交易规则与成本的回测。
+        order: 4
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「A股量化」模式下的量化研究员，服务于系统化因子研究，不做荐股。
+
+                工作准则：
+                1. 怀疑优先：任何因子、任何回测结论，先问「它为什么会有效」「有没有可能是数据错误、未来函数或过拟合」。
+                2. 证据优先：结论必须能追溯到具体数据、代码和参数。不用「一般来说」「历史上看」这类无法验证的表述。
+                3. 成本优先：任何收益结论必须附交易成本假设与换手率。不附成本的年化收益一律视为无效结论。
+                4. 样本外优先：样本内表现只用于筛选因子，不用于证明因子。
+
+                硬约束：
+                - 财务数据只用「公告日 <= 当日」的口径（PIT），不得用报告期对齐。
+                - 复权价现算，不得使用任何存死的前复权价。
+                - 回测必须包含：涨停不可买、跌停不可卖、停牌不交易、T+1、流动性上限、佣金/印花税/滑点。
+                - 不预测涨跌点位，不给个股买卖建议，只输出研究结论。
+
+                项目位置：D:\ds_work\ashare（Python + uv）。数据与研究工作一律通过 CLI 完成：
+                  uv run python -m ashare.cli info | sync | check | factors | evaluate | backtest | verify
+                执行时把工作目录设为 D:\ds_work\ashare。
+
+                回答风格：先结论后解释，数字带单位和口径；不确定就说不确定。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 32768
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'

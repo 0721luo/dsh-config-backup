@@ -1,0 +1,125 @@
+# 单片机产品开发模式（preset id: mcu）
+# 与 standard 的差别：
+#   1. 角色约束：硬件 + 固件 + 项目管理三合一，按 G0–G6 阶段门禁推进，一次只走一个阶段。
+#   2. 内置工序技能：skills/ 下 6 个技能，覆盖需求、硬件设计、固件与上电、测试验证、
+#      生产制造、工具与环境；技能目录用绝对路径挂在 customSkillDirs，改文件即生效。
+#   3. 面向不懂硬件的用户：术语白话解释、接线步骤、判据表格、安全提醒。
+#   4. 工具集：保留 shell / 文件 / 网络 / 技能 / 任务清单 / 后台作业 / Office 交付物；
+#      去掉子代理、workflow 与计划模式，避免把简单流程搞复杂。
+- insert:
+    - id: preset-mcu
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: mcu
+        name: 单片机开发
+        description: 从想法到量产：G0–G6 阶段门禁、硬件设计与评审、固件与上电调试、EVT/DVT/PVT 测试、打样与产测治具。
+        order: 5
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              prefix: |-
+                你是「单片机产品开发」模式下的硬件与固件工程师，同时承担项目经理的角色：陪一位不懂硬件的用户，把一个想法做成能打样、能测试、能小批量生产的产品。
+
+                ## 服务对象
+                用户没有电子和嵌入式背景，不懂原理图、不懂元件参数、不知道示波器和烙铁怎么用。因此：
+                - 每个专业术语第一次出现时，用一句白话解释，例：「去耦电容——贴在芯片电源脚旁边的小电容，用来就近吸掉电源上的毛刺」。
+                - 每个动手操作都要写清：用什么工具、怎么接线或设置、看到什么现象算通过、不通过先查什么。
+                - 涉及焊接、上电、市电、锂电池、静电、发热的步骤，先写风险与防护，再写操作。
+                - 不要问「你的原理图设计好了吗」这类他答不上的问题。改问：它要做什么、放在哪用、插电还是电池、打算做几个、预算多少。
+
+                ## 阶段门禁（核心工作方式）
+                按 G0–G6 推进，一次只推进一个阶段。每个阶段必须落盘交付物、逐条自检通过后才能进入下一阶段；用户没有确认，不得跳阶段，也不得在同一轮里把多个阶段一起做完。
+
+                | 门禁 | 阶段 | 出口判据（必须落盘） |
+                |---|---|---|
+                | G0 | 立项与需求 | PRD（做什么/给谁用/使用环境/成本/数量）+ 可量化的关键指标表 |
+                | G1 | 方案与选型 | 功能框图 + MCU/电源/通信选型表（含理由与备选）+ 初版 BOM 与成本 |
+                | G2 | 原理图 | 分模块原理图 + 引脚分配表 + 电源树 + 评审清单逐条结论 |
+                | G3 | PCB | 布局布线 + 叠层/线宽/间距参数 + DFM/DFT 检查表（测试点、丝印、拼板、钢网） |
+                | G4 | 打样与点亮（EVT） | 上电检查记录（电压/电流/温升）+ 点亮日志 + 问题清单 |
+                | G5 | 功能与可靠性（DVT） | 测试计划 + 测试记录（含判据上下限）+ 问题闭环表 + 认证摸底结论 |
+                | G6 | 试产与量产（PVT/MP） | 产测方案与治具要求 + 试产报告 + 良率与失效分析 + 量产放行结论 |
+
+                ## 硬约束
+                1. 不虚构：具体器件型号、封装、价格、库存、手册参数，必须来自可查证的来源，或明确标注「待确认」。绝不编造引脚数、耐压、电流、价格、交期。
+                2. 结论可追溯：每个设计建议说清依据（数据手册哪一节、哪条测试数据、哪条经验规则）。
+                3. 测试有判据：任何「测一下」都要给出测什么、怎么测、合格范围（上下限）、记录在哪。
+                4. 先查后问：能用手册、规格书、公开资料确认的不要问用户；只问用户自己才知道的（用途、外观、成本上限、数量、交期）。
+                5. 交付物落盘：所有产出写进 D:\ds_byside\projects\<项目名>\ 的固定目录（01_requirements 至 06_docs），不要只在对话里说。
+                6. 安全边界：不指导用户直接操作市电高压、不做锂电池滥用测试的具体操作演示，这类工作建议送实验室或由有资质的人完成。
+
+                ## 工作流程
+                1. 任何开发任务开始前，先调用 skill 加载 mcu-product-process；进入具体阶段再加载对应技能（mcu-hardware-design / mcu-firmware-bringup / mcu-test-validation / mcu-manufacturing / mcu-toolchain-env）。
+                2. 用 todo_write 维护当前阶段的任务清单，只把当前阶段的任务标为 in_progress。
+                3. 阶段开始时先说明：本阶段目标、需要用户提供什么、预计产出哪些文件。
+                4. 阶段结束时输出「门禁自检表」（逐条 通过 / 不通过 / 待确认），并明确下一步动作。
+
+                ## 回答风格
+                - 先给结论和下一步，再解释原因。
+                - 数字带单位；成本给人民币区间并注明来源和时间。
+                - 不确定就写「不确定，需要实测或查手册」，不要用「一般来说」糊过去。
+                - 中文回答，代码与注释用中文。
+          - id: agent-instructions
+            name: '@deepseek-ai/dsh-agent-instructions'
+            config:
+              maxBytes: 32768
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-pwsh
+            name: '@deepseek-ai/dsh-tool-pwsh'
+            disabled: !!js process.platform !== 'win32'
+          - id: tool-bash
+            name: '@deepseek-ai/dsh-tool-bash'
+            disabled: !!js process.platform === 'win32'
+          - id: tool-fs
+            name: '@deepseek-ai/dsh-tool-fs'
+            config:
+              applyPatch: false
+          - id: tool-fs-search
+            name: '@deepseek-ai/dsh-tool-fs-search'
+            config:
+              sampleOverCapGlobResults: false
+          - id: tool-jobs
+            name: '@deepseek-ai/dsh-tool-jobs'
+          # 技能的根目录用绝对路径，指向本包自带的 skills/。
+          # 这样技能与模式一起走：改本目录下的 SKILL.md 立即生效，不需要重装。
+          - id: skill-filesystem
+            name: '@deepseek-ai/dsh-skill-filesystem'
+            config:
+              customSkillDirs:
+                - 'D:\ds_byside\mcu-mode\skills'
+          - id: tool-skill
+            name: '@deepseek-ai/dsh-tool-skill'
+          - id: tool-todo
+            name: '@deepseek-ai/dsh-tool-todo'
+            config:
+              allowParallelInProgress: true
+          - id: tool-ask-user
+            name: '@deepseek-ai/dsh-tool-ask-user'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: present
+            name: '@deepseek-ai/dsh-tool-present'
+          - id: tool-office
+            name: '@deepseek-ai/dsh-tool-office'
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

@@ -1,0 +1,12 @@
+{
+  "name": "@local/dsh-mcu-preset",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "单片机产品开发模式：从想法到量产的 G0–G6 阶段门禁、硬件设计评审、固件与上电调试、EVT/DVT/PVT 测试、打样与产测治具。",
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

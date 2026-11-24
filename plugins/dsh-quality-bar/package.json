@@ -1,0 +1,21 @@
+{
+  "name": "@local/dsh-quality-bar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "为模糊需求注入默认质量契约：目标对齐、最小完整实现、可扩展、可读、可验收、全中文。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

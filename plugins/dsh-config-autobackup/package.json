@@ -1,0 +1,21 @@
+{
+  "name": "@local/dsh-config-autobackup",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "创造模式（cordis preset）启动时自动生成本机 DSH 配置快照；失败不影响会话。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

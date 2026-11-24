@@ -1,0 +1,24 @@
+{
+  "qq": {
+    "dataRoots": [],
+    "account": null,
+    "installDir": null
+  },
+  "decrypt": {
+    "cipherPageSize": 4096,
+    "kdfIter": 4000,
+    "hmacAlgorithm": "HMAC_SHA1",
+    "kdfAlgorithm": "PBKDF2_HMAC_SHA512",
+    "outDir": null
+  },
+  "extract": {
+    "maxMessagesPerConversation": 0,
+    "writeWorkspaceJsonl": true,
+    "includeMedia": true
+  },
+  "privacy": {
+    "redactPhone": true,
+    "redactIdCard": true,
+    "redactBankCard": true
+  }
+}

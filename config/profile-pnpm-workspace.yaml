@@ -1,0 +1,14 @@
+packages:
+  - .
+
+nodeLinker: hoisted
+autoInstallPeers: false
+minimumReleaseAgeExclude:
+  - dsh-damage-pulse@4.1.1
+  - dshmarket@1.66.47
+
+# dsh-providers-hub 需要 prepare 脚本构建 lib/（lib 已 gitignore）。
+# pnpm 12 与 11 同形：git 托管包必须用带 commit 的完整键，纯包名不认。
+# ⚠️ 升级（重新 add 拉到新 commit）后此键失效，按新报错里的键替换。
+allowBuilds:
+  "dsh-providers-hub@git+https://gitee.com/iJetLi/deepseek-harness-codearts.git#664db471f2e1b0a5507a6039c16162c2b11a402b": true

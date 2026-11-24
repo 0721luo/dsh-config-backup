@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Archived toggle",
+    "description": "Adds a persistent button at the foot of the left sidebar that switches between hiding and showing archived conversations, with a distinct icon for each state. It reads and writes the sidebar's existing archived filter instead of duplicating it."
+  }
+}

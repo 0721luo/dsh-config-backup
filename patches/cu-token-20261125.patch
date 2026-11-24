@@ -1,0 +1,211 @@
+﻿git : warning: in the working copy of 'C:\Users\luoyi\.dsh\profiles\web\node_modules\dsh-computer-use-win\mcp\server.mj
+s.bak-cu-token-20261125', LF will be replaced by CRLF the next time Git touches it
+At line:7 char:1
++ git diff --no-index -- "$s.bak-cu-token-20261125" "$s" 2>&1 | Out-Fil ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'C:\Users\luoyi\.dsh\profiles\web\node_modules\dsh-computer-use-win\mcp\server.mjs', LF
+ will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\mcp\\server.mjs.bak-cu-token-20261125" "b/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\mcp\\server.mjs"
+index 1cdd542..f14c898 100644
+--- "a/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\mcp\\server.mjs.bak-cu-token-20261125"
++++ "b/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\mcp\\server.mjs"
+@@ -155,7 +155,7 @@ const tools = [
+   },
+   {
+     name: "windows_computer_use_snapshot",
+-    description: "Capture a screenshot and a UI Automation tree for the active window or desktop." + webContentNote + " With browserTab, return that tab's page as an accessibility outline (element ids such as t1a2b:57 for click/set_value/focus/scroll) plus its viewport image, read in the background.",
++    description: "Capture a screenshot and a UI Automation tree for the active window or desktop. Prefer the tree: read the PNG only when the tree is sparse or the task needs visual judgment (about 1-2k tokens per image)." + webContentNote + " With browserTab, return that tab's page as an accessibility outline (element ids such as t1a2b:57 for click/set_value/focus/scroll) plus its viewport image, read in the background.",
+     inputSchema: {
+       type: "object",
+       additionalProperties: false,
+@@ -179,7 +179,7 @@ const tools = [
+           description: "Downscale the screenshot so its width is at most this many pixels (0 = native resolution). The response then carries imageScale + origin so image pixels can be mapped back to screen coordinates."
+         },
+         maxDepth: { type: "integer", minimum: 0, maximum: 12, default: 5, description: maxDepthDescription },
+-        maxNodes: { type: "integer", minimum: 1, maximum: 2000, default: 250 }
++        maxNodes: { type: "integer", minimum: 1, maximum: 2000, default: 150 }
+       }
+     }
+   },
+@@ -197,7 +197,7 @@ const tools = [
+         ...treeDetailProperties,
+         ...treeBudgetProperties,
+         maxDepth: { type: "integer", minimum: 0, maximum: 12, default: 6, description: maxDepthDescription },
+-        maxNodes: { type: "integer", minimum: 1, maximum: 3000, default: 500 }
++        maxNodes: { type: "integer", minimum: 1, maximum: 3000, default: 250 }
+       }
+     }
+   },
+@@ -761,7 +761,7 @@ async function screenshotOutput(screenshot, includeImage = true) {
+       await writeFile(metadata.path, bytes, { flag: 'wx' });
+       metadata.bytes = bytes.length;
+     }
+-    return { metadata: { ...metadata, delivery: 'file', readHint: 'Inspect path with an image-viewing tool (attach path to send over IM; do not read as text/base64).' }, content: [] };
++    return { metadata: { ...metadata, delivery: 'file', readHint: 'Read this PNG only when vision is needed (about 1-2k tokens per image); use an image-viewing tool, never read it as text/base64.' }, content: [] };
+   }
+   if (!base64) return {metadata,content:[]};
+   return { metadata: { ...metadata, base64: `<${base64.length} base64 chars omitted>` },
+@@ -1133,7 +1133,14 @@ async function callTool(name, args, request) {
+     case "windows_computer_use_element_info":
+       return backendText("element_info", args, undefined, request);
+     case "windows_computer_use_click":
+-      return backendText("click", args, undefined, request);
++      return backendText("click", args, undefined, request, async result => {
++        // Right-click (or any click a menu opened) leaves the menu in a separate
++        // top-level window, outside the window-scoped tree. Attach its shallow
++        // tree so the next step can read and act on the items instead of guessing.
++        if (args.button !== 'right' && !String(result.foreground ?? '').includes('menu')) return;
++        const popups = await observePopups(args, request);
++        if (popups) result.popups = popups;
++      });
+     case "windows_computer_use_double_click":
+       return backendText("double_click", args, undefined, request);
+     case "windows_computer_use_move":
+@@ -1235,12 +1242,19 @@ async function observeBackend(action, args, request) {
+       return result;
+     }
+     try {
+-      const ocr = await runBackend("ocr", { ...args, resolveControl: false, maxWidth: 0 }, 20000, request);
++      const ocr = await runBackend("ocr", { ...args, resolveControl: true, maxWidth: 0 }, 20000, request);
+       result.ocr = ocr;
+-      result.results = (ocr.matched || []).map(hit => ({ source: "ocr", name: hit.word.text, boundingBox: hit.boundingBox, x: hit.word.x, y: hit.word.y }));
++      result.results = (ocr.matched || []).map(hit => ({
++        source: hit.control?.elementId ? "ocr+uia" : "ocr",
++        name: hit.word.text,
++        boundingBox: hit.boundingBox,
++        x: hit.word.x,
++        y: hit.word.y,
++        ...(hit.control?.elementId ? { elementId: hit.control.elementId, controlType: hit.control.controlType } : {}),
++      }));
+       result.source = "uia+ocr";
+       result.hint = result.results.length
+-        ? "OCR fallback found visible text. The matches contain screen coordinates; check the target before acting."
++        ? "OCR fallback found visible text. Results with an elementId can be used directly in click/set_value; the others carry screen coordinates."
+         : "OCR fallback found no literal match. Inspect ocr.lines for the visible text or check a screenshot.";
+       if (ocr.warning) result.hint += " " + ocr.warning;
+     } catch (error) {
+@@ -1353,12 +1367,18 @@ async function runBatch(args, request) {
+     if (closed) content.push({ type: 'text', text: 'Final observation skipped: the target closed.' });
+     else if (batchDeadline - Date.now() < 8000) content.push({ type: 'text', text: 'Final observation skipped: batch wall-clock budget reached.' });
+     else if (before && !request.cancelled && !takeover.paused) {
+-      const observer = allowedTools.has(prefix + 'accessibility_tree') ? 'accessibility_tree' : allowedTools.has(prefix + 'screenshot') ? 'screenshot' : null;
++      const observer = allowedTools.has(prefix + 'snapshot') ? 'snapshot' : allowedTools.has(prefix + 'accessibility_tree') ? 'accessibility_tree' : allowedTools.has(prefix + 'screenshot') ? 'screenshot' : null;
+       if (observer) {
+         const previousDeadline = request.deadlineMs;
+         request.deadlineMs = batchDeadline;
+         try {
+-          const final = await callTool(prefix + observer, target.browserTab ? { browserTab: target.browserTab } : { ...target, nativeWindowHandle: Number(nativeHandle), activate: false }, request);
++          const observeTarget = target.browserTab ? { browserTab: target.browserTab } : { ...target, nativeWindowHandle: Number(nativeHandle), activate: false };
++          // A batch's final observation used to pay for the default 500-node tree.
++          // Cap it so a batch never costs more than the snapshot steps it replaces.
++          const observeArgs = observer === 'snapshot'
++            ? { ...observeTarget, includeScreenshot: false, maxNodes: 120, maxDepth: 4 }
++            : observer === 'accessibility_tree' ? { ...observeTarget, maxNodes: 120, maxDepth: 4 } : observeTarget;
++          const final = await callTool(prefix + observer, observeArgs, request);
+           content.push({ type: 'text', text: 'Final observation:' }, ...final.content);
+         } catch (error) { content.push({ type: 'text', text: 'Final observation unavailable: ' + error.message }); }
+         finally { request.deadlineMs = previousDeadline; }
+@@ -1371,7 +1391,7 @@ async function runBatch(args, request) {
+ }
+ 
+ const inputActions = INPUT_ACTIONS;
+-async function backendText(action, args, timeoutMs, request) {
++async function backendText(action, args, timeoutMs, request, enrich) {
+   const result = await runBackend(action, args, timeoutMs, request);
+   if (inputActions.has(action)) {
+     // Keys and text without a window target, before DSH has worked in any
+@@ -1383,9 +1403,91 @@ async function backendText(action, args, timeoutMs, request) {
+       : result.verification === "sent" ? "The action was dispatched. Use wait_for or a fresh observation to verify the expected effect."
+       : result.note ?? "Windows did not confirm dispatch. Inspect the warning and observe the target before retrying.";
+   }
++  if (enrich) { try { await enrich(result) } catch { /* the action already happened; enrichment is best effort */ } }
++  // One small after-summary so the model does not need a second call just to
++  // learn which window is in front. Skipped when the click already attached a
++  // popup (right-click), which is a stronger observation.
++  if (inputActions.has(action) && !result.popups) {
++    try {
++      const listed = await runBackend('list_windows', { maxWindows: 60, includeInvisible: false }, 8000, request);
++      const active = (listed?.windows ?? []).find(window => window.hasKeyboardFocus === true);
++      if (active) result.after = { activeWindow: { title: active.name ?? '', processId: active.processId, className: active.className ?? '' } };
++    } catch { /* summary is best effort */ }
++  }
+   return imageResult(result, false);
+ }
+ 
++/**
++ * Read the popup windows an action just opened (context menu, drop-down, dialog).
++ * A context menu is a separate top-level window of the same process, so the
++ * window-scoped UIA tree never contains it. This lists same-process popup
++ * windows and reads a shallow tree for each, capped so it stays cheap.
++ * Best effort: it never fails the click that produced it.
++ */
++async function readPopupsOnce(args, request) {
++  let listed
++  try {
++    listed = await runBackend('list_windows', { maxWindows: 200, includeInvisible: false }, 10000, request)
++  } catch {
++    return null
++  }
++  const windows = listed?.windows ?? []
++  const target = windows.find(window => {
++    if (args.nativeWindowHandle !== undefined) return String(window.nativeWindowHandle) === String(args.nativeWindowHandle)
++    if (args.processId !== undefined) return window.processId === args.processId
++    if (args.windowTitle) return String(window.name ?? '').toLowerCase().includes(String(args.windowTitle).toLowerCase())
++    return window.hasKeyboardFocus === true
++  }) ?? windows.find(window => window.hasKeyboardFocus === true)
++  const pid = target?.processId ?? windows.find(window => window.hasKeyboardFocus)?.processId
++  if (!pid) return null
++  // Menus are class #32768 or a named menu/popup class; some frameworks use an
++  // unnamed small popup window. Keep the candidate set small: a menu is one or
++  // two windows, not a window enumeration.
++  const candidates = windows.filter(window => {
++    if (window.processId !== pid) return false
++    if (String(window.nativeWindowHandle) === String(target?.nativeWindowHandle)) return false
++    const className = String(window.className ?? '').toLowerCase()
++    if (className.includes('32768') || className.includes('menu') || className.includes('popup')) return true
++    const box = window.boundingBox ?? {}
++    return String(window.name ?? '').trim() === ''
++      && Number(box.width ?? 0) > 8 && Number(box.width ?? 0) < 1600
++      && Number(box.height ?? 0) > 8 && Number(box.height ?? 0) < 1200
++  }).slice(0, 2)
++  if (candidates.length === 0) return null
++  const popups = []
++  for (const candidate of candidates) {
++    try {
++      const snapshot = await runBackend('snapshot', {
++        nativeWindowHandle: Number(candidate.nativeWindowHandle),
++        includeScreenshot: false,
++        maxDepth: 3,
++        maxNodes: 60,
++        activate: false,
++      }, 8000, request)
++      if ((snapshot?.nodeCount ?? 0) > 0) {
++        popups.push({
++          nativeWindowHandle: candidate.nativeWindowHandle,
++          name: candidate.name ?? '',
++          className: candidate.className ?? '',
++          nodeCount: snapshot.nodeCount,
++          tree: snapshot.tree,
++        })
++      }
++    } catch { /* a popup can vanish between listing and reading it */ }
++  }
++  return popups.length ? popups : null
++}
++
++/** Poll briefly for the popup a click opened: the window appears after the click returns. */
++async function observePopups(args, request) {
++  for (let attempt = 0; attempt < 3; attempt += 1) {
++    if (attempt > 0) await new Promise(resolve => setTimeout(resolve, 200))
++    const popups = await readPopupsOnce(args, request)
++    if (popups) return popups
++  }
++  return null
++}
++
+ async function handleRequest(message) {
+   if(!validateRpcEnvelope(message))return rpcError(null,-32600,'Invalid JSON-RPC request');
+   const { id, method, params } = message;

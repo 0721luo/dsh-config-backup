@@ -1,0 +1,73 @@
+﻿git : warning: in the working copy of 'C:\Users\luoyi\.dsh\profiles\web\node_modules\dsh-computer-use-win\scripts\windo
+ws-uia.ps1.bak-cu-compact-20261125', LF will be replaced by CRLF the next time Git touches it
+At line:8 char:1
++ git diff --no-index -- "$u.bak-cu-compact-20261125" "$u" 2>&1 | Out-F ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'C:\Users\luoyi\.dsh\profiles\web\node_modules\dsh-computer-use-win\scripts\windows-uia
+.ps1', LF will be replaced by CRLF the next time Git touches it
+diff --git "a/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\scripts\\windows-uia.ps1.bak-cu-compact-20261125" "b/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\scripts\\windows-uia.ps1"
+index da9dd1c..4230283 100644
+--- "a/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\scripts\\windows-uia.ps1.bak-cu-compact-20261125"
++++ "b/C:\\Users\\luoyi\\.dsh\\profiles\\web\\node_modules\\dsh-computer-use-win\\scripts\\windows-uia.ps1"
+@@ -1,4 +1,4 @@
+-﻿param(
++param(
+   [Parameter(Mandatory = $false)]
+   [string]$Action,
+   [switch]$Persistent
+@@ -845,6 +845,14 @@ function Convert-ElementInfo {
+     if ($Depth -le 1) { $info["processId"] = try { $cached.ProcessId } catch { $null } }
+     $nativeHwnd = try { $cached.NativeWindowHandle } catch { 0 }
+     if ($nativeHwnd) { $info["nativeWindowHandle"] = $nativeHwnd }
++    # Compact trees stay small: omit empty strings and default booleans so a
++    # 150-node snapshot costs less context. `full` keeps every field.
++    if ($info.Contains("name") -and [string]::IsNullOrEmpty([string]$info["name"])) { $info.Remove("name") }
++    if ($info.Contains("automationId") -and [string]::IsNullOrEmpty([string]$info["automationId"])) { $info.Remove("automationId") }
++    if ($info.Contains("className") -and [string]::IsNullOrEmpty([string]$info["className"])) { $info.Remove("className") }
++    if ($info.Contains("isEnabled") -and $info["isEnabled"] -eq $true) { $info.Remove("isEnabled") }
++    if ($info.Contains("isOffscreen") -and $info["isOffscreen"] -eq $false) { $info.Remove("isOffscreen") }
++    if ($info.Contains("hasKeyboardFocus") -and $info["hasKeyboardFocus"] -eq $false) { $info.Remove("hasKeyboardFocus") }
+   }
+   return $info
+ }
+@@ -1793,7 +1801,7 @@ public static class WindowsComputerUseOcr {
+       bool space = started && (leftSpaces || spaces)
+         && leftCategory != UnicodeCategory.OpenPunctuation && leftCategory != UnicodeCategory.InitialQuotePunctuation
+         && firstCategory != UnicodeCategory.ClosePunctuation && firstCategory != UnicodeCategory.FinalQuotePunctuation
+-        && !(punctuationOnly && first < 0x10000 && ",.:;!?%‥…".IndexOf((char)first) >= 0)
++        && !(punctuationOnly && first < 0x10000 && ",.:;!?%\u2025\u2026".IndexOf((char)first) >= 0)
+         && !TightPunctuation(leftLast) && !TightPunctuation(first)
+         && firstCategory != UnicodeCategory.NonSpacingMark && firstCategory != UnicodeCategory.SpacingCombiningMark && firstCategory != UnicodeCategory.EnclosingMark;
+       if (space) sb.Append(' ');
+@@ -4225,7 +4233,28 @@ function Invoke-Action {
+           $el = $null
+           if ([bool](Get-Prop $inputObject 'resolveControl' $false)) { $el = Invoke-Safe { [System.Windows.Automation.AutomationElement]::FromPoint((New-Object System.Windows.Point($wx, $wy))) } $null }
+           if ($null -ne $el) {
++            # Upgrade the OCR hit to a real element id when the control behind
++            # the text is resolvable, so the caller can act on it directly
++            # instead of guessing screen coordinates. Only do this when the
++            # control belongs to the target window: when the target is covered,
++            # FromPoint returns the covering window's control.
++            $elementId = $null
++            $ownerMatches = $false
++            if ($null -ne $winEl) {
++              $elWindow = Get-ElementWindow $el
++              $ownerMatches = ($null -ne $elWindow) -and ([int64]$elWindow -eq [int64]$winEl.nativeWindowHandle)
++            }
++            if ($ownerMatches) {
++              $rtArr = try { @($el.GetCurrentPropertyValue([System.Windows.Automation.AutomationElement]::RuntimeIdProperty)) } catch { $null }
++              if ($null -ne $rtArr -and $rtArr.Count -ge 2) {
++                $rtStr = ($rtArr | ForEach-Object { [int]$_ }) -join '-'
++                $elementId = "uia:rt:$rtStr"
++                Register-ObservedElement $elementId $el $winEl
++              }
++            }
+             $ctl = [ordered]@{
++              elementId = $elementId
++              ownerMatches = $ownerMatches
+               controlType = Get-ControlTypeName (Invoke-Safe { $el.Current.ControlType } $null)
+               name = Invoke-Safe { $el.Current.Name } ""
+               automationId = Invoke-Safe { $el.Current.AutomationId } ""

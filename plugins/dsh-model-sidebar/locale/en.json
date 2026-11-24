@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Model column",
+    "description": "Adds model selection as a second column inside the right sidebar. Open the model column from the session header control (a small model glyph), or from the right sidebar's start page card. The column splits the sidebar, so the tab you already had stays in the left pane while models and reasoning effort are picked in the right one. Selections use the same per-session directory as the composer model control and the /model command, so a switch made in either place shows in the other. The composer control is left in place. Inside the column: provider-grouped model rows with the current choice checked, reasoning-effort chips for the selected model, and search once the catalog passes four models. Loading and selection failures appear in the column with a retry. Addressed subagent sessions, which have no model directory, show a notice instead. Turning the bundle off removes the card, the header control, and the column; the composer model control keeps working."
+  }
+}

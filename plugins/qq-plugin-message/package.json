@@ -1,0 +1,51 @@
+{
+  "name": "dsh-plugin-qqchat",
+  "version": "1.0.0",
+  "private": true,
+  "description": "QQ 本地聊天记录只读获取插件（DSH bundle）：识别 → 解密 → 完整摘录 → 会话隔离 → 导出。不含发送消息、不注入 QQ 进程、不调用云端模型。",
+  "type": "module",
+  "main": "lib/index.js",
+  "exports": {
+    ".": "./lib/index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "lib/index.js",
+    "engine/qqchat",
+    "cordis.patch.yml",
+    "config.example.json",
+    "README.md",
+    "cordis.patch.yml.tpl",
+    ".gitignore",
+    "engine/tests",
+    "install.ps1",
+    "install.mjs",
+    "LICENSE",
+    "bootstrap.ps1",
+    "lib/bootstrap.js"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "keywords": [
+    "dsh-plugin",
+    "dsh-bundle",
+    "qq",
+    "ntqq",
+    "chatlog",
+    "export",
+    "readonly"
+  ],
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/jcy0chenyuan0/dsh-plugin-qqchat.git"
+  },
+  "homepage": "https://github.com/jcy0chenyuan0/dsh-plugin-qqchat#readme",
+  "bugs": {
+    "url": "https://github.com/jcy0chenyuan0/dsh-plugin-qqchat/issues"
+  }
+}

@@ -1,0 +1,19 @@
+- insert:
+    - id: rea-mcp
+      name: "@deepseek-ai/dsh-mcp-client"
+      config:
+        serverName: rea
+        transport: stdio
+        command: D:\ds_work\rea-integration\node-v24.22.1-win-x64\node.exe
+        args:
+          - D:\ds_work\rea\scripts\rea.mjs
+          - mcp
+        toolCallTimeoutMs: 900000
+        startupTimeoutMs: 180000
+        env:
+          GHIDRA_INSTALL_DIR: D:\ds_work\tools\rea-engines\ghidra_12.2_PUBLIC
+          JAVA_HOME: D:\ds_work\tools\rea-engines\jdk-25.0.5+8
+          REA_JADX_MCP_JAR: D:\ds_work\tools\rea-engines\jadx-headless-mcp-0.7.1-all.jar
+          REA_ADB_PATH: D:\ds_work\tools\rea-engines\platform-tools\adb.exe
+          REA_APKTOOL_COMMAND: D:\ds_work\tools\rea-engines\apktool.cmd
+          REA_WABT_BIN_DIRECTORY: D:\ds_work\tools\rea-engines\wabt-1.0.42\bin

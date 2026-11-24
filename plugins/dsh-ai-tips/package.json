@@ -1,0 +1,32 @@
+{
+  "name": "@local/dsh-ai-tips",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "DSH 右侧可折叠的 AI 使用技巧面板：提示词写法、模糊需求补全、协作与验收清单。",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "README.md",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}

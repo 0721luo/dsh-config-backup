@@ -1,0 +1,41 @@
+﻿git : warning: in the working copy of 'C:\Users\luoyi\.dsh\profiles\web\cordis.patch.yml.bak-cu-token-20261125', LF wil
+l be replaced by CRLF the next time Git touches it
+At line:5 char:1
++ git diff --no-index -- "$cfg.bak-cu-token-20261125" "$cfg" 2>&1 | Out ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (warning: in the... Git touches it:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+warning: in the working copy of 'C:\Users\luoyi\.dsh\profiles\web\cordis.patch.yml', LF will be replaced by CRLF the ne
+xt time Git touches it
+diff --git "a/C:\\Users\\luoyi\\.dsh\\profiles\\web\\cordis.patch.yml.bak-cu-token-20261125" "b/C:\\Users\\luoyi\\.dsh\\profiles\\web\\cordis.patch.yml"
+index 9c90612..c9266d4 100644
+--- "a/C:\\Users\\luoyi\\.dsh\\profiles\\web\\cordis.patch.yml.bak-cu-token-20261125"
++++ "b/C:\\Users\\luoyi\\.dsh\\profiles\\web\\cordis.patch.yml"
+@@ -259,3 +259,26 @@
+     provider: opencode-go
+     model: deepseek-v4.1-flash
+     reasoningEffort: max
++
++# Computer Use：精简工具方案（保留整树观察与批量执行），降低每轮工具 schema 固定开销。
++# 覆盖 bundle 行 mcp-dsh-computer-use-win 的 config；改回“全部”把 toolPreset 改为 full。
++- id: mcp-dsh-computer-use-win
++  name: dsh-computer-use-win
++  config:
++    mode: full
++    toolPreset: custom
++    enabledTools:
++      - list_windows
++      - find
++      - snapshot
++      - click
++      - type_text
++      - keypress
++      - scroll
++      - ocr
++      - screenshot
++      - wait_for
++      - batch
++      - tools
++      - launch_app
++  disabled: false
