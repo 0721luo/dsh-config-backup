@@ -159,6 +159,9 @@ async function main() {
   const taskTemplate = path.join(taskLogsDir, 'template.md')
   if (existsSync(taskTemplate)) await cp(taskTemplate, path.join(REPO, 'docs', 'TASK-LOG-TEMPLATE.md'), { force: true })
   if (existsSync(taskLogsDir)) await copyTree(taskLogsDir, path.join(REPO, 'task-logs'))
+  // 项目内任务日志（按项目归位）
+  const kitTaskLogs = path.join(KIT, 'task-logs')
+  if (existsSync(kitTaskLogs)) await copyTree(kitTaskLogs, path.join(REPO, 'task-logs', 'dsh-config-kit'))
 
 
   // 审查报告
