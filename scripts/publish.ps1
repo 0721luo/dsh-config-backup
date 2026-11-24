@@ -1,4 +1,4 @@
-# 一键把本地备份仓库推送到 GitHub（交互式，不把 PAT 写进配置）
+﻿# 一键把本地备份仓库推送到 GitHub（交互式，不把 PAT 写进配置）
 #
 # 用法：
 #   powershell -ExecutionPolicy Bypass -File D:\ds_work\dsh-config-kit\publish.ps1
