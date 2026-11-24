@@ -162,7 +162,7 @@ async function main() {
   // 脚本
   const scriptsDir = path.join(REPO, 'scripts')
   await mkdir(scriptsDir, { recursive: true })
-  for (const name of ['backup.mjs', 'build-repo.mjs', 'export-prompt.mjs', 'publish.ps1', 'verify-backup.mjs']) {
+  for (const name of ['backup.mjs', 'build-repo.mjs', 'export-prompt.mjs', 'publish.ps1', 'verify-backup.mjs', 'make-patches.mjs', 'apply-cu-patch.ps1']) {
     const src = path.join(KIT, name)
     if (existsSync(src)) await cp(src, path.join(scriptsDir, name), { force: true })
   }
