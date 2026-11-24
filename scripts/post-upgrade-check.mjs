@@ -68,7 +68,12 @@ try {
 
 // 配置可解析（dsh --dump-config）
 try {
-  execFileSync('dsh', ['--profile', 'web', '--dump-config'], { stdio: 'pipe', timeout: 120000 })
+  // Windows 上 dsh 是 .cmd，execFile 不会自动解析，需要经过 cmd.exe。
+  if (process.platform === 'win32') {
+    execFileSync(process.env.ComSpec ?? 'cmd.exe', ['/c', 'dsh', '--profile', 'web', '--dump-config'], { stdio: 'pipe', timeout: 120000 })
+  } else {
+    execFileSync('dsh', ['--profile', 'web', '--dump-config'], { stdio: 'pipe', timeout: 120000 })
+  }
   info.dumpConfig = true
 } catch (error) {
   info.dumpConfig = false
