@@ -11,7 +11,7 @@
 | `plugins/` | 自建插件源码：`dsh-ai-tips`（右侧 AI 技巧面板）、`dsh-quality-bar`（默认质量契约提示词）、`dsh-config-autobackup`（创造模式自动备份）、`dsh-model-sidebar`、`dsh-archive-toggle`、`ashare-mode`、`mcu-mode`、QQ 只读插件 |
 | `prompts/` | 提示词增强说明（`PROMPTS.md`）、贴士内容（`TIPS.md`）、模糊需求 SOP（`SOP.md`） |
 | `docs/` | 本机 DSH 审查报告与 Computer Use 优化方案 |
-| `scripts/` | `backup.mjs`（快照脚本）、`build-repo.mjs`（本仓库生成脚本） |
+| `scripts/` | `backup.mjs`（快照脚本）、`build-repo.mjs`（本仓库生成脚本）、`publish.ps1`（交互式推送到 GitHub）、`verify-backup.mjs`（仓库与本机配置一致性校验）、`export-prompt.mjs`（导出系统提示词基线） |
 | `RESTORE.md` | 恢复步骤（**先读这个**） |
 | `PUBLISH.md` | 首次上传到 GitHub 的步骤（网页建仓库 + PAT） |
 
