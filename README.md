@@ -20,6 +20,7 @@
 - **不含** `.credentials.yaml`、OneBot/NapCat token、API key、审批账本；`config/profile-cordis.patch.yml` 中的 token 已替换为占位符，恢复时需自己填写。
 - **不含** `sessions/`、`logs/`、`storages/`、`qq-scope` 授权文件、QQ 下载文件。
 - 不含 `node_modules`：依赖按 `profile-package.json` 重新安装。
+- 构建脚本会额外排除 `token.txt`、`.env*`、`*.key/.pem`、`__pycache__`、`.bootstrap-state.json`，并对复制的插件源码做一次 token 脱敏（包括测试脚本里的硬编码）。本次导出后做过敏感模式扫描：0 命中。
 
 ## 快速开始
 
