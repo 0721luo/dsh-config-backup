@@ -130,6 +130,7 @@ async function main() {
     ['dsh-ai-tips', path.join('D:', 'ds_work', 'dsh-ai-tips')],
     ['dsh-quality-bar', path.join('D:', 'ds_work', 'dsh-quality-bar')],
     ['dsh-config-autobackup', path.join('D:', 'ds_work', 'dsh-config-autobackup')],
+    ['dsh-memory', path.join('D:', 'ds_work', 'dsh-memory')],
     ['dsh-model-sidebar', path.join('D:', 'ds_work', 'dsh-model-sidebar')],
     ['dsh-archive-toggle', path.join('D:', 'ds_work', 'dsh-archive-toggle')],
     ['ashare-mode', path.join('D:', 'ds_work', 'ashare-mode')],
@@ -150,6 +151,9 @@ async function main() {
     const src = path.join(KIT, 'docs', name)
     if (existsSync(src)) await cp(src, path.join(promptsDir, name), { force: true })
   }
+  // 跨会话长期记忆文件（无凭据，含环境与待办）
+  const memorySrc = path.join(DSH_HOME, 'memory', 'long-term.md')
+  if (existsSync(memorySrc)) await cp(memorySrc, path.join(promptsDir, 'MEMORY.md'), { force: true })
 
   // 审查报告
   const docsDir = path.join(REPO, 'docs')

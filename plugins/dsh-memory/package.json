@@ -1,0 +1,21 @@
+{
+  "name": "@local/dsh-memory",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "跨会话长期记忆：把 ~/.dsh/memory/long-term.md 注入每个会话的系统提示，文件更新后下一轮生效。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

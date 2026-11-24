@@ -23,6 +23,9 @@ importers:
       '@local/dsh-mcu-preset':
         specifier: link:D:/ds_byside/mcu-mode
         version: link:D:/ds_byside/mcu-mode
+      '@local/dsh-memory':
+        specifier: link:D:/ds_work/dsh-memory
+        version: link:D:/ds_work/dsh-memory
       '@local/dsh-model-sidebar':
         specifier: link:D:/ds_work/dsh-model-sidebar
         version: link:D:/ds_work/dsh-model-sidebar

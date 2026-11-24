@@ -7,6 +7,7 @@
     "@local/dsh-ashare-preset": "link:D:/ds_work/ashare-mode",
     "@local/dsh-config-autobackup": "link:D:/ds_work/dsh-config-autobackup",
     "@local/dsh-mcu-preset": "link:D:/ds_byside/mcu-mode",
+    "@local/dsh-memory": "link:D:/ds_work/dsh-memory",
     "@local/dsh-model-sidebar": "link:D:/ds_work/dsh-model-sidebar",
     "@local/dsh-quality-bar": "link:D:/ds_work/dsh-quality-bar",
     "@noob-stupid/dsh-plugin-console": "^0.5.12",
@@ -37,7 +38,8 @@
         "dsh-computer-use-win",
         "@local/dsh-quality-bar",
         "@local/dsh-ai-tips",
-        "@local/dsh-config-autobackup"
+        "@local/dsh-config-autobackup",
+        "@local/dsh-memory"
       ],
       "patchReload": "live"
     }

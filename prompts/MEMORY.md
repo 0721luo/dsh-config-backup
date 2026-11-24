@@ -1,0 +1,31 @@
+# DSH 跨会话长期记忆
+
+> 本文件由 `@local/dsh-memory` 插件在每个会话开始时注入系统提示。更新方式：直接用 `write` 工具编辑本文件，下一轮生效；不要写凭据、token、密码。
+> 最后更新：2026-11-25
+
+## 用户与环境
+
+- 用户 GitHub：`0721luo`；备份仓库：https://github.com/0721luo/dsh-config-backup（Private）。
+- DSH 安装：`C:\Users\luoyi\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh`（0.2.2-rc.3）；Web GUI：http://127.0.0.1:3080。
+- Profile：`C:\Users\luoyi\.dsh\profiles\web`；工作区：`D:\ds_work`。
+- 用户偏好：所有面向用户内容用简体中文；NapCat 与 jet-hub 保留；改动以系统安全与 DSH 稳定为前提；模糊需求先走 SOP。
+
+## 本机已落地的定制
+
+- `@local/dsh-quality-bar`：系统提示注入“默认质量契约”（目标对齐、最小完整版、可扩展、可读、可验收、全中文）。
+- `@local/dsh-ai-tips`：右栏“AI 技巧”可折叠面板（提示词写法、模糊需求五要素、验收清单）。
+- `@local/dsh-config-autobackup`：创造模式（cordis preset）会话触发配置快照到 `D:\ds_work\dsh-config-backup\snapshots`，保留最近 10 份。
+- 技能 `vague-requirement-sop`：模糊需求补全 SOP（8 阶段 + 3 个人工检查点 + loop）。
+- 备份工具：`D:\ds_work\dsh-config-kit\`（backup / build-repo / publish.ps1 / verify-backup / apply-cu-patch）。
+- CU 优化补丁：`patches/`；重装插件后运行 `apply-cu-patch.ps1` 重放。
+
+## Computer Use 现状
+
+- 工具精简为 13 个（custom），snapshot 默认 150 节点，batch 收尾 120 节点，compact 树去空字段。
+- 右键后自动返回菜单树与 elementId；OCR 命中可升格为 elementId。
+- 补丁文件：`patches/cu-token-20261125.patch`、`cu-tree-ocr-20261125.patch`。
+
+## 待办
+
+- DSH 升级到 0.2.2-rc.5（命令见 `dsh-audit-2026-11-25/03-DSH升级与恢复说明.md`），升级后重跑备份与 verify。
+- 安全整改中“只报告未执行”的项：明文 NapCat token、credentials 备份、ACL、自动领券（用户要求保留 NapCat/jet-hub，未改行为）。
