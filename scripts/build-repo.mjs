@@ -154,6 +154,12 @@ async function main() {
   // 跨会话长期记忆文件（无凭据，含环境与待办）
   const memorySrc = path.join(DSH_HOME, 'memory', 'long-term.md')
   if (existsSync(memorySrc)) await cp(memorySrc, path.join(promptsDir, 'MEMORY.md'), { force: true })
+  // 任务日志模板与历史（可溯源；日志不含凭据）
+  const taskLogsDir = path.join('D:', 'ds_work', 'task-logs')
+  const taskTemplate = path.join(taskLogsDir, 'template.md')
+  if (existsSync(taskTemplate)) await cp(taskTemplate, path.join(REPO, 'docs', 'TASK-LOG-TEMPLATE.md'), { force: true })
+  if (existsSync(taskLogsDir)) await copyTree(taskLogsDir, path.join(REPO, 'task-logs'))
+
 
   // 审查报告
   const docsDir = path.join(REPO, 'docs')

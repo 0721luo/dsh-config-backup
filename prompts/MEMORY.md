@@ -9,6 +9,7 @@
 - DSH 安装：`C:\Users\luoyi\AppData\Roaming\npm\node_modules\@deepseek-ai\dsh`（**0.2.2-rc.5**，2026-11-25 升级）；Web GUI：http://127.0.0.1:3080。
 - Profile：`C:\Users\luoyi\.dsh\profiles\web`；工作区：`D:\ds_work`。
 - 用户偏好：所有面向用户内容用简体中文；NapCat 与 jet-hub 保留；改动以系统安全与 DSH 稳定为前提；模糊需求先走 SOP。
+- 工作方式（2026-11-25 用户要求）：提问选项最多 6 个、方案最多 4 个；用户明确授权时自行判断；方案定稿后用无上下文子代理做独立质疑（优缺点/风险/代价/安全/性价比/极端条件）并并入方案；所有任务写任务日志到 `D:\ds_work\task-logs\`；用户选错时先质疑并再次确认风险与效果。
 
 ## 本机已落地的定制
 
