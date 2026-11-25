@@ -1,0 +1,42 @@
+# 2026-11-25 任务后自动测试 M1/M2 实施
+
+## 任务
+- 名称：post-task-tests M1（探测）与 M2（安全执行器）
+- 时间：2026-11-25 22:15（Asia/Shanghai）
+- 目标：能在任意项目上探测测试命令、以无 shell 白名单方式执行、输出结构化结果与脱敏日志。
+- 成功标准：
+  1. `detect.mjs` 能生成工作区外配置；
+  2. `run.mjs` 能执行检查并写 last-run；
+  3. 非法 exe / shell 元字符被拒绝；
+  4. 失败路径返回非零并保留错误输出。
+- 授权方式：用户“开始进行”。
+
+## 方案与取舍
+- 配置放 `~/.dsh/post-task-tests/<project-hash>.json`（工作区外），项目内 `.dsh/tests.json` 仅作草稿。
+- 执行器：`spawn` 数组、`shell:false`、env 白名单、超时 `taskkill /T /F`、输出截断 200KB、脱敏。
+- 只实现 `command` 检查；`assert`/`spec` 留到 M5。
+
+## 执行记录
+| 时间 | 动作 | 改动文件 | 验证/证据 |
+|---|---|---|---|
+| 22:10 | 创建插件骨架 | `D:\ds_work\dsh-post-task-tests\{package.json,cordis.patch.yml,index.js,README.md}` | node --check 通过 |
+| 22:12 | 实现配置/探测/执行 | `lib/config.js`、`lib/detect.js`、`lib/runner.js`、`bin/detect.mjs`、`bin/run.mjs` | 6 个文件 node --check exit 0 |
+| 22:14 | 探测 dsh-config-kit | 生成 `9b4de34f3b7ca410.json` | checks=[syntax]，notes 提示补测试 |
+| 22:15 | 执行 syntax 检查 | `last-run-9b4de34f3b7ca410.json` | exit 0，80ms，命令 `node --check backup.mjs` |
+| 22:16 | 安全拒绝测试 | — | 非法 exe `powershell` 与 `&&` 均报错 |
+| 22:16 | 失败路径测试 | — | 不存在的文件返回 exit 1，stderr 可见 |
+
+## 验收
+- 配置生成：✅
+- 执行与记录：✅
+- 安全边界：✅（白名单、禁 shell 元字符）
+- 失败可见：✅
+- 未验证：事件接入（M3）、后台 job、loop、assert/spec（M5）、Windows 进程树实测（M2 仅代码路径）。
+
+## 风险与遗留
+- 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
+- `index.js` 目前是空实现，安装不会改变行为；M3 接入事件后才生效。
+- M3 需要安装插件并重启 DSH。
+
+## 回滚
+- 删除 `D:\ds_work\dsh-post-task-tests` 与 `~/.dsh/post-task-tests` 即可；未改动现有插件。

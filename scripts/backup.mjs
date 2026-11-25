@@ -158,6 +158,8 @@ async function main() {
     ['mcu-mode', path.join('D:', 'ds_byside', 'mcu-mode')],
     ['qq-plugin-message', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-message')],
     ['qq-plugin-files', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-files')],
+    ['dsh-memory', path.join('D:', 'ds_work', 'dsh-memory')],
+    ['dsh-post-task-tests', path.join('D:', 'ds_work', 'dsh-post-task-tests')],
   ]
   await mkdir(path.join(snapDir, 'plugin-src'), { recursive: true })
   for (const [name, src] of pluginSrcs) {

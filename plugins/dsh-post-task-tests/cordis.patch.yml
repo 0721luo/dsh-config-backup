@@ -1,0 +1,3 @@
+- insert:
+    - id: dsh-post-task-tests
+      name: '@local/dsh-post-task-tests'

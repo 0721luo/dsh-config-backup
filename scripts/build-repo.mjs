@@ -131,6 +131,7 @@ async function main() {
     ['dsh-quality-bar', path.join('D:', 'ds_work', 'dsh-quality-bar')],
     ['dsh-config-autobackup', path.join('D:', 'ds_work', 'dsh-config-autobackup')],
     ['dsh-memory', path.join('D:', 'ds_work', 'dsh-memory')],
+    ['dsh-post-task-tests', path.join('D:', 'ds_work', 'dsh-post-task-tests')],
     ['dsh-model-sidebar', path.join('D:', 'ds_work', 'dsh-model-sidebar')],
     ['dsh-archive-toggle', path.join('D:', 'ds_work', 'dsh-archive-toggle')],
     ['ashare-mode', path.join('D:', 'ds_work', 'ashare-mode')],

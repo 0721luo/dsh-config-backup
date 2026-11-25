@@ -1,0 +1,23 @@
+{
+  "name": "@local/dsh-post-task-tests",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "任务后自动测试（M1/M2）：探测项目测试命令、以无 shell 白名单方式执行、输出结构化结果与脱敏日志。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js"
+  },
+  "files": [
+    "index.js",
+    "lib",
+    "bin",
+    "cordis.patch.yml",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}
