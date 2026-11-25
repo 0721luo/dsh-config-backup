@@ -47,3 +47,4 @@ node D:\ds_work\dsh-post-task-tests\bin\run.mjs --project D:\ds_work\dsh-config-
 
 - `tools/post-execute` 记录写入 → `agent/turn-stopping` 入队 → 后台执行 → 下一轮 `agent/pre-step` 注入（user 消息，带数据边界）。
 - `test_run` 工具、3 次 loop、`assert`/`spec` 检查、CI 配置。
+- **UI / Computer Use 检查（M5，可选）**：`kind: "computer-use"`，仅 `on-demand` 触发；模型按 `steps` 操作、按 `assertions`（UIA 文本/窗口标题/OCR）断言，插件记录结果；不在每轮自动跑，避免抢前台。

@@ -128,7 +128,36 @@ spawn(exe, args, {
 }
 ```
 
-## 四、事件契约核实（DSH 0.2.2-rc.5）
+## 四、UI / Computer Use 检查（可选层）
+
+命令行测试覆盖不到界面时，允许把 Computer Use 纳入检查，但必须遵守：
+
+- **只在 `on-demand` 触发**（模型显式 `test_run` 或用户要求），**不在 turn-stopping 自动跑**——UI 操作会抢前台/动键鼠，不能作为每轮后台检查。
+- **声明式步骤**：配置里写 `steps`（打开窗口、点击、输入、等待）与 `assertions`（UIA 文本命中、窗口标题、OCR 文本、截图差异）；模型按步骤执行，插件只记录结果，不代替模型决策。
+- **失败注入**同其他检查：截图路径、UIA 命中/未命中、断言差异，作为 user 消息（数据非指令）。
+- **安全**：只操作用户指定的目标窗口；不输入凭据；危险操作（删除/提交/支付）不放进自动 CU 检查；每步可中断。
+- **成本**：CU 检查 token 高（截图/树），默认不随每轮触发，只在关键交付前跑一次。
+
+配置片段：
+
+```json
+{
+  "kind": "computer-use",
+  "target": { "windowTitle": "Notepad", "processId": 1234 },
+  "steps": [
+    { "action": "type_text", "args": { "text": "hello" } },
+    { "action": "keypress", "args": { "keys": ["ctrl", "s"] } }
+  ],
+  "assertions": [
+    { "type": "uia-text", "query": "hello" },
+    { "type": "window-title", "contains": "hello" }
+  ],
+  "timeoutMs": 120000,
+  "trigger": ["on-demand"]
+}
+```
+
+## 五、事件契约核实（DSH 0.2.2-rc.5）
 
 | 事件 | 模式 | 用法 | 约束 |
 |---|---|---|---|
@@ -136,6 +165,7 @@ spawn(exe, args, {
 | `tools/post-execute` | waterfall | 观察写操作、可附加 `additionalContexts` | 不改结果、不 block |
 | `agent/pre-step` | waterfall | 注入上次测试结果（user 消息） | 幂等、去重 |
 | `systemPrompt.section` | — | **不用于测试输出** | 仅静态说明 |
+| `test_run`（工具） | — | 执行 command / assert / spec / computer-use 检查 | CU 检查仅 on-demand，需前台可见 |
 
 `agent.steer(input: UserMessage)` 已在 `dsh-agent-loop` 类型中确认存在（`lib/types/agent.d.ts:52`），但插件侧需运行时判断并按 fail-open 处理。
 

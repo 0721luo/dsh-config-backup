@@ -33,6 +33,12 @@
 - 失败可见：✅
 - 未验证：事件接入（M3）、后台 job、loop、assert/spec（M5）、Windows 进程树实测（M2 仅代码路径）。
 
+## UI / Computer Use 检查（用户补充）
+
+- 允许测试调用 Computer Use：设计为 `kind: "computer-use"`，声明 `steps`（type_text/keypress/click）与 `assertions`（UIA 文本、窗口标题、OCR），由模型按需执行，插件记录结果。
+- 约束：**只在 on-demand 触发**，不进每轮自动检查（避免抢前台/动键鼠）；危险操作（删除/提交/支付）不得放进自动 CU 检查；截图与树作为数据注入（非指令）。
+- 已写入 `docs/POST-TASK-TESTS.md` 第四节、SOP S5 与插件 README。
+
 ## 风险与遗留
 - 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
 - `index.js` 目前是空实现，安装不会改变行为；M3 接入事件后才生效。
