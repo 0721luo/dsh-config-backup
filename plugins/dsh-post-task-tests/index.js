@@ -95,7 +95,49 @@ async function runForSession(sessionId) {
   }
 }
 
+/** Run the first configured check for an explicit project root. */
+async function runForRoot(root) {
+  try {
+    const loaded = loadConfig(root)
+    if (!loaded.config || loaded.errors.length > 0) { debug('no-config ' + root); return }
+    const ids = Object.keys(loaded.config.checks ?? {})
+    if (ids.length === 0) return
+    const checkId = ids[0]
+    const check = loaded.config.checks[checkId]
+    if (check?.kind !== 'command') return
+    const result = await runCheck({ projectRoot: root, check })
+    writeLastRun(root, {
+      ts: new Date().toISOString(),
+      project: root,
+      checkId,
+      configHash: loaded.hash,
+      ...result,
+    })
+    debug('ran ' + checkId + ' ' + (result.ok ? 'PASS' : 'FAIL') + ' ' + root)
+  } catch (error) {
+    debug('run-root-error ' + (error?.message ?? String(error)))
+  }
+}
+
 export function apply(ctx) {
+  debug('apply-start pid=' + process.pid)
+
+  // Fallback trigger: turn/end is committed for every turn, unlike
+  // turn-stopping which only fires on some close paths.
+  ctx.on('session/event', (session, event) => {
+    try {
+      if (event?.type !== 'turn/end') return
+      const cwd = session?.header?.cwd
+      const id = String(session?.id ?? '')
+      debug('turn-end ' + id + ' cwd=' + String(cwd))
+      if (!cwd || !id || RUNNING.get(id)) return
+      RUNNING.set(id, true)
+      void runForRoot(cwd).finally(() => RUNNING.delete(id))
+    } catch {
+      /* never block */
+    }
+  })
+
   ctx.on('tools/post-execute', (exec, _result, next) => {
     try {
       if (isWriteTool(exec?.name)) {
