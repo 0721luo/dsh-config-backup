@@ -155,9 +155,13 @@ export function apply(ctx) {
       const id = sessionIdOf(agent)
       debug('turn-stopping ' + id + ' dirty=' + (DIRTY.get(id)?.size ?? 0))
       if (!id || !DIRTY.has(id) || RUNNING.get(id)) return
-      DIRTY.delete(id)
       RUNNING.set(id, true)
-      void runForSession(id).finally(() => RUNNING.delete(id))
+      // Keep DIRTY until the background run has read it; deleting here made
+      // runForSession see an empty set and silently do nothing.
+      void runForSession(id).finally(() => {
+        DIRTY.delete(id)
+        RUNNING.delete(id)
+      })
     } catch {
       /* never block the turn */
     }
