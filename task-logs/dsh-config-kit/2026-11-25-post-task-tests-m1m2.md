@@ -58,3 +58,5 @@
 ## M3 重启验证（2026-11-25 22:38）
 - `test_run projectRoot=D:\ds_work\dsh-config-kit` → `PASS syntax exit=0 77ms`。
 - 自动触发：本轮写入本文件后，等轮末验证 last-run 时间戳与 checkId。
+- 2026-11-25 23:00 复测：events.log 已出现 `apply-start`、`write edit`、`turn-stopping dirty=1`；修复 DIRTY 提前删除 bug 后再次重启，本轮写入触发最终验证。
+- **2026-11-25 23:00 自动触发闭环**：`14:59:25 write edit` → `14:59:38 turn-stopping dirty=1` → `14:59:38 ran syntax PASS D:\ds_work\dsh-config-kit`；`last-run` ts 更新为 `14:59:38.759Z`，ok=true，87ms。
