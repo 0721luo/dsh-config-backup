@@ -91,7 +91,7 @@ export function detect(projectRoot) {
   return {
     config: {
       version: 2,
-      projectRoot: '.',
+      projectRoot,
       checks,
       loop: { maxAttempts: 3, maxWallClockMs: 600000 },
       security: { allowShell: false, envAllowlist: ['PATH', 'SystemRoot', 'SystemDrive', 'TEMP', 'TMP', 'HOME', 'USERPROFILE', 'PATHEXT'] },

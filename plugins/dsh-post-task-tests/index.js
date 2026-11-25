@@ -28,21 +28,33 @@ function isWriteTool(name) {
   return /write|edit|patch|apply/i.test(String(name ?? ''))
 }
 
-/** Find the project root: nearest ancestor with package.json or .dsh/tests.json. */
-function projectRootOf(filePath) {
+/** Find a configured project root by walking up from a written file path. */
+function findConfiguredRoot(filePath) {
   try {
     let current = String(filePath)
-    for (let depth = 0; depth < 8; depth += 1) {
+    for (let depth = 0; depth < 10; depth += 1) {
       const cut = Math.max(current.lastIndexOf('\\'), current.lastIndexOf('/'))
       if (cut <= 0) break
       current = current.slice(0, cut)
-      const { existsSync } = process.getBuiltinModule('node:fs')
-      if (existsSync(current + '\\.dsh\\tests.json') || existsSync(current + '/.dsh/tests.json')) return current
-      if (existsSync(current + '\\package.json') || existsSync(current + '/package.json')) return current
+      const loaded = loadConfig(current)
+      if (loaded.config && loaded.errors.length === 0) return { root: current, loaded }
     }
-    return filePath ? String(filePath).replace(/[\\/][^\\/]+$/, '') : process.cwd()
   } catch {
-    return process.cwd()
+    /* fail-open */
+  }
+  return null
+}
+
+/** Debug trail for the event wiring (bounded; never throws). */
+function debug(line) {
+  try {
+    const { appendFileSync } = process.getBuiltinModule('node:fs')
+    const { join } = process.getBuiltinModule('node:path')
+    const { homedir } = process.getBuiltinModule('node:os')
+    const file = join(homedir(), '.dsh', 'post-task-tests', 'events.log')
+    appendFileSync(file, new Date().toISOString() + ' ' + line + '\n', 'utf8')
+  } catch {
+    /* ignore */
   }
 }
 
@@ -59,9 +71,10 @@ function rememberWrite(agent, args) {
 async function runForSession(sessionId) {
   try {
     const files = [...(DIRTY.get(sessionId) ?? [])]
-    const candidate = files[0] ? projectRootOf(files[0]) : process.cwd()
-    const loaded = loadConfig(candidate)
-    if (!loaded.config || loaded.errors.length > 0) return
+    if (files.length === 0) return
+    const found = findConfiguredRoot(files[0])
+    if (!found) { debug('no-config ' + files[0]); return }
+    const { root: candidate, loaded } = found
     const ids = Object.keys(loaded.config.checks ?? {})
     if (ids.length === 0) return
     const checkId = ids[0]
@@ -76,15 +89,19 @@ async function runForSession(sessionId) {
       configHash: loaded.hash,
       ...result,
     })
-  } catch {
-    /* best effort */
+    debug('ran ' + checkId + ' ' + (result.ok ? 'PASS' : 'FAIL') + ' ' + candidate)
+  } catch (error) {
+    debug('run-error ' + (error?.message ?? String(error)))
   }
 }
 
 export function apply(ctx) {
   ctx.on('tools/post-execute', (exec, _result, next) => {
     try {
-      if (isWriteTool(exec?.name)) rememberWrite(exec?.agent, exec?.arguments)
+      if (isWriteTool(exec?.name)) {
+        rememberWrite(exec?.agent, exec?.arguments)
+        debug('write ' + String(exec?.name) + ' ' + String(exec?.arguments?.path ?? exec?.arguments?.file_path ?? ''))
+      }
     } catch {
       /* observe only */
     }
@@ -94,6 +111,7 @@ export function apply(ctx) {
   ctx.on('agent/turn-stopping', ({ agent }) => {
     try {
       const id = sessionIdOf(agent)
+      debug('turn-stopping ' + id + ' dirty=' + (DIRTY.get(id)?.size ?? 0))
       if (!id || !DIRTY.has(id) || RUNNING.get(id)) return
       DIRTY.delete(id)
       RUNNING.set(id, true)

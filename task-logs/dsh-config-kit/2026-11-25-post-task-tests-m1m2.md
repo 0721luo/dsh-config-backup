@@ -54,3 +54,7 @@
 
 ## 回滚
 - 删除 `D:\ds_work\dsh-post-task-tests` 与 `~/.dsh/post-task-tests` 即可；未改动现有插件。
+
+## M3 重启验证（2026-11-25 22:38）
+- `test_run projectRoot=D:\ds_work\dsh-config-kit` → `PASS syntax exit=0 77ms`。
+- 自动触发：本轮写入本文件后，等轮末验证 last-run 时间戳与 checkId。
