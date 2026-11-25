@@ -57,6 +57,17 @@
 | 01:26 | dsh-config-kit 自检脚本 | `selfcheck.mjs` + 配置 `assert-selfcheck` | PASS，failures=[] |
 | 01:28 | M6 模板 | `templates/github-workflow.yml`、`templates/lefthook.yml` | 文件就绪，需复制到项目 |
 
+## M4 steer 测试（2026-11-26 02:00）
+- 临时把 `syntax` 检查改为 `node --check tmp-steer-missing.mjs`（必然失败）。
+- 结果（events.log）：
+  - `18:00:02 write edit ...m1m2.md`
+  - `18:00:08 turn-stopping dirty=1`
+  - `18:00:08 ran syntax FAIL D:\ds_work\dsh-config-kit`
+  - `18:00:08 steered syntax attempt=1`
+- 会话收到 `[post-task-tests] 自动测试 syntax 失败（第 1/3 次）…` 的 user 消息，说明 `agent.steer` 生效。
+- 已恢复配置（`9b4de34f3b7ca410.json`），`test_run` 返回 `PASS syntax exit=0 237ms`；本轮写入将触发一次 PASS，清零计数。
+- 结论：M4 的“失败 → 注入 → 修复 → 重测”loop 闭环成功；第 2/3 次与 `loop-stop` 未实际跑到（为安全未强制造 3 次失败）。
+
 ## 风险与遗留
 - 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
 - `index.js` 目前是空实现，安装不会改变行为；M3 接入事件后才生效。
