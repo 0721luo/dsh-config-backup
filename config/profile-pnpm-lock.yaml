@@ -29,6 +29,9 @@ importers:
       '@local/dsh-model-sidebar':
         specifier: link:D:/ds_work/dsh-model-sidebar
         version: link:D:/ds_work/dsh-model-sidebar
+      '@local/dsh-post-task-tests':
+        specifier: link:D:/ds_work/dsh-post-task-tests
+        version: link:D:/ds_work/dsh-post-task-tests
       '@local/dsh-quality-bar':
         specifier: link:D:/ds_work/dsh-quality-bar
         version: link:D:/ds_work/dsh-quality-bar

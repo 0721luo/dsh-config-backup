@@ -7,7 +7,8 @@
 - `bin/detect.mjs`：探测 `package.json` scripts / pytest / cargo / go / dotnet / maven，兜底 `node --check`，把配置写到工作区外。
 - `lib/config.js`：加载、校验（exe 白名单、禁 shell 元字符、超时范围、`allowShell:false`）。
 - `lib/runner.js`：`spawn` 数组、环境变量白名单、超时整组终止（Windows `taskkill /T /F`）、输出截断、脱敏、原子写 `last-run`。
-- `index.js`：DSH 插件入口占位；M3 才接事件与 `test_run` 工具，因此现在安装不会改变行为。
+- `index.js`：M3 已接事件——`tools/post-execute` 记录写入、`agent/turn-stopping` 入队后台执行、`test_run` 工具；失败注入与 3 次 loop 在 M4。
+- 安装后需完全重启 DSH 才加载新 host 代码。
 
 ## 用法
 

@@ -39,6 +39,14 @@
 - 约束：**只在 on-demand 触发**，不进每轮自动检查（避免抢前台/动键鼠）；危险操作（删除/提交/支付）不得放进自动 CU 检查；截图与树作为数据注入（非指令）。
 - 已写入 `docs/POST-TASK-TESTS.md` 第四节、SOP S5 与插件 README。
 
+## M3 安装记录
+
+| 时间 | 动作 | 改动文件 | 验证/证据 |
+|---|---|---|---|
+| 22:25 | 实现事件接入与 test_run 工具 | `index.js`（post-execute 记录、turn-stopping 入队后台执行、test_run 工具） | node --check exit 0 |
+| 22:26 | 安装插件 | profile package.json / bundles | `application: applied`；dump-config 能找到 |
+| 待办 | 重启 DSH 后验证 | — | test_run 工具出现、改文件后 last-run 更新 |
+
 ## 风险与遗留
 - 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
 - `index.js` 目前是空实现，安装不会改变行为；M3 接入事件后才生效。
