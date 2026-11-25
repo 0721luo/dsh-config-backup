@@ -21,6 +21,13 @@ export const EXE_ALLOWLIST = new Set([
 
 const FORBIDDEN_ARG = /(^|\s)(\|\||&&|;|>|>>|<|\$\(|`)/
 
+/** Allowlist, or a project-local venv python launcher. */
+function isAllowedExe(exe) {
+  if (typeof exe !== 'string' || exe === '') return false
+  if (EXE_ALLOWLIST.has(exe)) return true
+  return /[\\/](?:\.?venv|venv)[\\/].*python(?:\.exe)?$/i.test(exe)
+}
+
 /** Stable hash for a project root (case-insensitive on Windows). */
 export function projectHash(projectRoot) {
   const normalized = resolve(projectRoot).replace(/\\/g, '/').toLowerCase()
@@ -49,7 +56,7 @@ export function validateConfig(config) {
     if (!check || typeof check !== 'object') { errors.push(`${where} 不是对象`); continue }
     if (!['command', 'assert', 'spec'].includes(check.kind)) errors.push(`${where}.kind 非法`)
     if (check.kind === 'command') {
-      if (typeof check.exe !== 'string' || !EXE_ALLOWLIST.has(check.exe)) {
+      if (typeof check.exe !== 'string' || !isAllowedExe(check.exe)) {
         errors.push(`${where}.exe 不在白名单：${String(check.exe)}`)
       }
       if (!Array.isArray(check.args)) errors.push(`${where}.args 必须是数组`)

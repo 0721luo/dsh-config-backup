@@ -68,6 +68,14 @@
 - 已恢复配置（`9b4de34f3b7ca410.json`），`test_run` 返回 `PASS syntax exit=0 237ms`；本轮写入将触发一次 PASS，清零计数。
 - 结论：M4 的“失败 → 注入 → 修复 → 重测”loop 闭环成功；第 2/3 次与 `loop-stop` 未实际跑到（为安全未强制造 3 次失败）。
 
+## 多检查调度与推广（2026-11-26 02:20）
+- `index.js`：turn-stopping 现在按 `trigger` 选检查（`on-write:code`/`on-write:any`/`on-turn-end`），每轮最多 3 个、每检查 60s 冷却；失败聚合为一条 steer（第 N/3 次），成功清零。
+- `last-run` 增加 `runs[]`，保留顶层 `checkId/ok` 兼容旧脚本。
+- `detect.js`：Python 优先使用项目 `.venv/Scripts/python.exe`，再退回 `python`/`py`；`python -m pytest -q`。
+- `config.js`：允许项目 venv 的 python 可执行文件（仍禁 shell 元字符）。
+- **ashare 试点**：`detect --project D:\ds_work\ashare` 生成 `pytest` 检查；`python -m pytest -q` 运行 **213 passed，46.3s，exit 0**。
+- 待重启验证：dsh-config-kit 的 `syntax` + `assert-selfcheck` 是否在同一轮自动跑。
+
 ## 风险与遗留
 - 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
 - `index.js` 目前是空实现，安装不会改变行为；M3 接入事件后才生效。

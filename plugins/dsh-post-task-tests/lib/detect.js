@@ -7,6 +7,7 @@
  */
 import { existsSync, readFileSync, readdirSync } from 'node:fs'
 import { join, relative } from 'node:path'
+import { spawnSync } from 'node:child_process'
 
 const SCRIPT_CHECKS = [
   { id: 'unit', script: 'test', kind: 'command', timeoutMs: 300000, trigger: ['on-write:code', 'on-demand'] },
@@ -66,7 +67,13 @@ export function detect(projectRoot) {
 
   if (Object.keys(checks).length === 0) {
     if (has(projectRoot, 'pyproject.toml') || has(projectRoot, 'pytest.ini') || has(projectRoot, 'tests')) {
-      checks.pytest = { kind: 'command', exe: 'pytest', args: ['-q'], cwd: '.', timeoutMs: 300000, trigger: ['on-write:code'], description: 'pytest 探测' }
+      const python = pythonExe(projectRoot)
+      if (python) {
+        checks.pytest = { kind: 'command', exe: python, args: ['-m', 'pytest', '-q'], cwd: '.', timeoutMs: 300000, trigger: ['on-write:code'], description: 'pytest 探测（' + python + ' -m pytest）' }
+        if (!hasPytest(python)) notes.push(python + ' 存在但未安装 pytest 模块；先安装或调整配置。')
+      } else {
+        notes.push('未找到 python/py，无法生成 pytest 检查。')
+      }
     } else if (has(projectRoot, 'Cargo.toml')) {
       checks.cargo = { kind: 'command', exe: 'cargo', args: ['test', '--quiet'], cwd: '.', timeoutMs: 600000, trigger: ['on-write:code'], description: 'Cargo.toml 探测' }
     } else if (has(projectRoot, 'go.mod')) {
@@ -102,4 +109,29 @@ export function detect(projectRoot) {
 
 function readdirSafe(dir) {
   try { return readdirSync(dir) } catch { return [] }
+}
+
+/** Prefer a project venv, then PATH python launchers. */
+function pythonExe(projectRoot) {
+  const candidates = [
+    join(projectRoot, '.venv', 'Scripts', 'python.exe'),
+    join(projectRoot, '.venv', 'bin', 'python'),
+    join(projectRoot, 'venv', 'Scripts', 'python.exe'),
+    join(projectRoot, 'venv', 'bin', 'python'),
+  ]
+  for (const candidate of candidates) {
+    if (!existsSync(candidate)) continue
+    const result = spawnSync(candidate, ['--version'], { windowsHide: true, encoding: 'utf8', timeout: 5000 })
+    if (!result.error && result.status === 0) return candidate
+  }
+  for (const exe of ['python', 'py']) {
+    const result = spawnSync(exe, ['--version'], { windowsHide: true, encoding: 'utf8', timeout: 5000 })
+    if (!result.error && result.status === 0) return exe
+  }
+  return null
+}
+
+function hasPytest(exe) {
+  const result = spawnSync(exe, ['-c', 'import pytest'], { windowsHide: true, encoding: 'utf8', timeout: 10000 })
+  return !result.error && result.status === 0
 }
