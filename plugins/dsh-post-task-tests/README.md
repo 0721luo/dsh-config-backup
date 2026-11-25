@@ -54,8 +54,11 @@ node D:\ds_work\dsh-post-task-tests\bin\run.mjs --project D:\ds_work\dsh-config-
 
 - M1 探测、M2 安全执行：✅
 - M3 自动触发（写入 → 轮末 → 后台检查 → last-run）：✅（events.log 14:59:38 验证）
-- M4 失败 loop（指纹 + 3 次 + `agent.steer` 注入）：✅（第 1 次实测；第 2/3 次与 loop-stop 待补测）
+- M4 失败 loop（指纹 + 3 次 + `agent.steer` 注入）：✅（真实会话第 1 次 + CLI 模拟 1–3 次与 loop-stop）
 - M5 assert 检查：✅（`assert-selfcheck` 通过）；Python 项目优先使用 `.venv` 的 python
-- M5.5 多检查调度：✅ 代码完成（按 trigger、每轮最多 3 个、60s 冷却），待重启验证
+- M5.5 多检查调度：✅（syntax + assert-selfcheck 同轮；每轮最多 3 个、60s 冷却）
 - M6 CI 模板：✅ `templates/github-workflow.yml`、`templates/lefthook.yml`（需复制到项目）
-- 试点：`dsh-config-kit`（syntax + assert-selfcheck）、`ashare`（pytest，213 passed/46s）
+- 试点：`dsh-config-kit`（syntax + assert-selfcheck）、`ashare`（pytest，213 passed）
+- CLI 模拟：`node bin/simulate.mjs --project <dir> [--attempts N] [--fail]`
+
+> 事件接线切换（scheduler）需要一次 DSH 重启才在会话中生效；CLI 路径已独立验证。

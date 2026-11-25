@@ -68,13 +68,23 @@
 - 已恢复配置（`9b4de34f3b7ca410.json`），`test_run` 返回 `PASS syntax exit=0 237ms`；本轮写入将触发一次 PASS，清零计数。
 - 结论：M4 的“失败 → 注入 → 修复 → 重测”loop 闭环成功；第 2/3 次与 `loop-stop` 未实际跑到（为安全未强制造 3 次失败）。
 
-## 多检查调度与推广（2026-11-26 02:20）
+## 多检查自动触发验证（2026-11-26 04:22）
+- 本轮写入触发 turn-stopping，预期同一轮跑 `syntax` 与 `assert-selfcheck`，`last-run` 出现 `runs[]` 两条。
+- 下一步：临时把两项都改成失败，连续 3 轮验证 `steered attempt=2/3` 与 `loop-stop`，然后恢复。
 - `index.js`：turn-stopping 现在按 `trigger` 选检查（`on-write:code`/`on-write:any`/`on-turn-end`），每轮最多 3 个、每检查 60s 冷却；失败聚合为一条 steer（第 N/3 次），成功清零。
 - `last-run` 增加 `runs[]`，保留顶层 `checkId/ok` 兼容旧脚本。
 - `detect.js`：Python 优先使用项目 `.venv/Scripts/python.exe`，再退回 `python`/`py`；`python -m pytest -q`。
 - `config.js`：允许项目 venv 的 python 可执行文件（仍禁 shell 元字符）。
 - **ashare 试点**：`detect --project D:\ds_work\ashare` 生成 `pytest` 检查；`python -m pytest -q` 运行 **213 passed，46.3s，exit 0**。
 - 待重启验证：dsh-config-kit 的 `syntax` + `assert-selfcheck` 是否在同一轮自动跑。
+
+## 多检查与 loop 上限验证（2026-11-26 04:30）
+- 新增 `lib/scheduler.js`（调度/指纹/steer/上限抽离）与 `bin/simulate.mjs`（CLI 模拟，不需要重启 DSH）。
+- **正常一轮**：`syntax:PASS, assert-selfcheck:PASS`，无 steer。
+- **连续失败 4 轮**：第 1/2/3 次 `steered=true`（消息“第 1/3、2/3、3/3 次”），第 4 次 `steered=false, loopStopped=true`。
+- **恢复**：正常一轮 `PASS`，计数清零。
+- **ashare**：`pytest` 复跑 `exit 0`（213 passed，28.96s；首次 46.3s）。
+- 事件接线切换到 scheduler：**下次重启 DSH 后生效**（当前进程仍跑旧单检查逻辑）。
 
 ## 风险与遗留
 - 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
