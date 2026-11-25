@@ -10,6 +10,7 @@
     "@local/dsh-memory": "link:D:/ds_work/dsh-memory",
     "@local/dsh-model-sidebar": "link:D:/ds_work/dsh-model-sidebar",
     "@local/dsh-quality-bar": "link:D:/ds_work/dsh-quality-bar",
+    "@local/dsh-quota-sidebar": "link:D:/ds_work/dsh-quota-sidebar",
     "@noob-stupid/dsh-plugin-console": "^0.5.12",
     "@wxg-prc-cpg/browser-skill-dsh-plugin": "^0.3.3",
     "dsh-auto-memory-wh": "1.0.2",
@@ -41,7 +42,8 @@
         "@local/dsh-ai-tips",
         "@local/dsh-config-autobackup",
         "@local/dsh-memory",
-        "dsh-auto-memory-wh"
+        "dsh-auto-memory-wh",
+        "@local/dsh-quota-sidebar"
       ],
       "patchReload": "live"
     }

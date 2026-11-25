@@ -32,6 +32,9 @@ importers:
       '@local/dsh-quality-bar':
         specifier: link:D:/ds_work/dsh-quality-bar
         version: link:D:/ds_work/dsh-quality-bar
+      '@local/dsh-quota-sidebar':
+        specifier: link:D:/ds_work/dsh-quota-sidebar
+        version: link:D:/ds_work/dsh-quota-sidebar
       '@noob-stupid/dsh-plugin-console':
         specifier: ^0.5.12
         version: 0.5.12

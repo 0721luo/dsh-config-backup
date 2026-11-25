@@ -20,6 +20,7 @@
 - 备份工具：`D:\ds_work\dsh-config-kit\`（backup / build-repo / publish.ps1 / verify-backup / apply-cu-patch）。
 - `dsh-auto-memory-wh@1.0.2`（第三方 MIT）：2026-11-25 安装，方案 A 试用中；数据目录 `~/.dsh/memory-wh`；与 `@local/dsh-memory` 并存（对照），**需重启 DSH 后生效**；2026-12-02 10:00 审查效果。
 - CU 优化补丁：`patches/`；重装插件后运行 `apply-cu-patch.ps1` 重放。
+- `@local/dsh-quota-sidebar`（2026-11-25）：右栏「额度」标签页，显示 DeepSeek 余额、OpenCode Go 三档窗口、Codex 两档窗口与各自重置/到期时间；Host 半取数走 `/dsh-quota/snapshot`，密钥不出本机；源码 `D:\ds_work\dsh-quota-sidebar`。Host 代码改动需关→开该插件（或重启 dsh web）才生效。
 
 ## Computer Use 现状
 
