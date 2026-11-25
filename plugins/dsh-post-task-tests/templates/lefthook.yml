@@ -1,0 +1,10 @@
+# lefthook.yml — 本地加速，不当作安全边界（CI 才是）。
+pre-commit:
+  parallel: true
+  commands:
+    lint:
+      run: npm run lint
+pre-push:
+  commands:
+    test:
+      run: npm test -- --run

@@ -47,6 +47,16 @@
 | 22:26 | 安装插件 | profile package.json / bundles | `application: applied`；dump-config 能找到 |
 | 待办 | 重启 DSH 后验证 | — | test_run 工具出现、改文件后 last-run 更新 |
 
+## M4/M5/M6（2026-11-26 01:30）
+
+| 时间 | 动作 | 改动 | 验证 |
+|---|---|---|---|
+| 01:20 | M4：失败指纹 + 3 次 loop + `agent.steer` 注入 | `index.js`（fingerprint/feedbackText/ATTEMPTS） | node --check 通过；steer 待重启验证 |
+| 01:22 | M4 失败路径 CLI | 临时改配置指向不存在文件 | `run` exit 1、FAIL、stderr 截断，配置已恢复 |
+| 01:25 | M5：assert/spec 支持 | `lib/config.js`、`lib/runner.js`、`bin/run.mjs`、`index.js` | assert 执行 `node selfcheck.mjs` → PASS |
+| 01:26 | dsh-config-kit 自检脚本 | `selfcheck.mjs` + 配置 `assert-selfcheck` | PASS，failures=[] |
+| 01:28 | M6 模板 | `templates/github-workflow.yml`、`templates/lefthook.yml` | 文件就绪，需复制到项目 |
+
 ## 风险与遗留
 - 兜底只检查一个入口文件，不等于真正测试；正式项目需补 `test`/`lint` 脚本。
 - `index.js` 目前是空实现，安装不会改变行为；M3 接入事件后才生效。

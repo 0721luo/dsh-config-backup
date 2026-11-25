@@ -31,10 +31,6 @@ if (!check) {
   console.log(JSON.stringify({ ok: false, error: '未知检查：' + String(checkId), available: ids }, null, 2))
   process.exit(1)
 }
-if (check.kind !== 'command') {
-  console.log(JSON.stringify({ ok: false, error: `M2 暂只执行 command 检查（${checkId} 是 ${check.kind}）` }, null, 2))
-  process.exit(1)
-}
 
 const result = await runCheck({ projectRoot: project, check })
 const record = {

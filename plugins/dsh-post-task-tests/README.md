@@ -49,3 +49,11 @@ node D:\ds_work\dsh-post-task-tests\bin\run.mjs --project D:\ds_work\dsh-config-
 - `tools/post-execute` 记录写入 → `agent/turn-stopping` 入队 → 后台执行 → 下一轮 `agent/pre-step` 注入（user 消息，带数据边界）。
 - `test_run` 工具、3 次 loop、`assert`/`spec` 检查、CI 配置。
 - **UI / Computer Use 检查（M5，可选）**：`kind: "computer-use"`，仅 `on-demand` 触发；模型按 `steps` 操作、按 `assertions`（UIA 文本/窗口标题/OCR）断言，插件记录结果；不在每轮自动跑，避免抢前台。
+
+## 当前状态（2026-11-26）
+
+- M1 探测、M2 安全执行：✅
+- M3 自动触发（写入 → 轮末 → 后台检查 → last-run）：✅（events.log 14:59:38 验证）
+- M4 失败 loop（指纹 + 3 次 + `agent.steer` 注入）：✅ 代码完成，待重启验证 steer
+- M5 assert 检查：✅（`assert-selfcheck` 通过）
+- M6 CI 模板：✅ `templates/github-workflow.yml`、`templates/lefthook.yml`（需复制到项目）

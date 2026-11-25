@@ -57,6 +57,12 @@ export function validateConfig(config) {
         if (typeof arg !== 'string') errors.push(`${where}.args 含非字符串`)
         else if (FORBIDDEN_ARG.test(arg)) errors.push(`${where}.args 含 shell 元字符：${arg}`)
       }
+    } else {
+      if (typeof check.script !== 'string' || check.script.trim() === '') {
+        errors.push(`${where}.script 必须是脚本路径`)
+      } else if (check.script.includes('..')) {
+        errors.push(`${where}.script 不允许包含 ..`)
+      }
     }
     if (typeof check.timeoutMs !== 'number' || check.timeoutMs < 1000 || check.timeoutMs > 3600000) {
       errors.push(`${where}.timeoutMs 必须在 1s–1h`)

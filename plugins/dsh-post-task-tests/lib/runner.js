@@ -47,10 +47,13 @@ export function runCheck({ projectRoot, check }) {
   return new Promise((resolvePromise) => {
     const started = Date.now()
     const cwd = check.cwd ? resolve(projectRoot, check.cwd) : projectRoot
-    const command = [check.exe, ...(check.args ?? [])].join(' ')
+    const isScript = check.kind === 'assert' || check.kind === 'spec'
+    const exe = isScript ? 'node' : check.exe
+    const args = isScript ? [resolve(projectRoot, check.script)] : (check.args ?? [])
+    const command = [exe, ...args].join(' ')
     let child
     try {
-      child = spawn(check.exe, check.args ?? [], {
+      child = spawn(exe, args, {
         cwd,
         env: allowlistedEnv(check.envAllowlist ?? []),
         shell: false,

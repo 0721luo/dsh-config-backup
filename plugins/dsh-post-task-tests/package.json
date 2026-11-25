@@ -12,6 +12,7 @@
     "index.js",
     "lib",
     "bin",
+    "templates",
     "cordis.patch.yml",
     "README.md"
   ],
