@@ -1,0 +1,33 @@
+{
+  "name": "@local/dsh-quota-sidebar",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Quota tab in the right sidebar: DeepSeek balance, OpenCode Go windows, Codex limits with their reset times.",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "cordis.patch.yml",
+    "locale/*.json",
+    "docs",
+    "README.md",
+    "icon.svg"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-ui-sidebar-right"
+      ]
+    }
+  }
+}

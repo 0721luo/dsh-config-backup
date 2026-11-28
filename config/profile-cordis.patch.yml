@@ -258,7 +258,7 @@
   config:
     provider: opencode-go
     model: deepseek-v4.1-flash
-    reasoningEffort: high
+    reasoningEffort: max
 
 # Computer Use：精简工具方案（保留整树观察与批量执行），降低每轮工具 schema 固定开销。
 # 覆盖 bundle 行 mcp-dsh-computer-use-win 的 config；改回“全部”把 toolPreset 改为 full。
@@ -282,3 +282,16 @@
       - tools
       - launch_app
   disabled: false
+- id: subagent-model-selection-settings
+  name: "@deepseek-ai/dsh-tool-subagent/model-selection-settings"
+  config:
+    enabled: true
+    allowedModels:
+      - provider: opencode-go
+        model: gpt-6-luna
+      - provider: opencode-go
+        model: gpt-5.6-luna
+# --- GPT 协作审查契约（默认系统提示词第 11 条；回滚删掉下面 insert 块即可） ---
+- insert:
+    - id: gpt-review-contract
+      name: 'D:\ds_work\dsh-gpt-review\index.js'

@@ -138,6 +138,9 @@ async function main() {
     ['mcu-mode', path.join('D:', 'ds_byside', 'mcu-mode')],
     ['qq-plugin-message', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-message')],
     ['qq-plugin-files', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-files')],
+    // 2026-11-29 补：profile 启用了但原清单漏掉的本地插件
+    ['dsh-quota-sidebar', path.join('D:', 'ds_work', 'dsh-quota-sidebar')],
+    ['dsh-gpt-review', path.join('D:', 'ds_work', 'dsh-gpt-review')],
   ]
   for (const [name, src] of plugins) {
     await copyTree(src, path.join(REPO, 'plugins', name))
@@ -172,6 +175,10 @@ async function main() {
     const src = name === 'FINAL-REPORT.md' || name === 'UPGRADE-PREFLIGHT.md' || name === 'POST-TASK-TESTS.md' ? path.join(KIT, 'docs', name) : path.join('D:', 'ds_work', 'dsh-audit-2026-11-25', name)
     if (existsSync(src)) await cp(src, path.join(docsDir, name), { force: true })
   }
+
+  // 升级适配清单（随仓库发布）
+  const upgradeChecklist = path.join(KIT, 'docs', 'UPGRADE-CHECKLIST-0.2.3.md')
+  if (existsSync(upgradeChecklist)) await cp(upgradeChecklist, path.join(docsDir, 'UPGRADE-CHECKLIST-0.2.3.md'), { force: true })
 
   // 脚本
   const scriptsDir = path.join(REPO, 'scripts')

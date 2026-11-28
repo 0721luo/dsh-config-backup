@@ -1,0 +1,3 @@
+- insert:
+    - id: quota-sidebar
+      name: '@local/dsh-quota-sidebar'

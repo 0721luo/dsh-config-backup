@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Quota sidebar",
+    "description": "Adds a Quota tab to the right sidebar: the DeepSeek API balance, the OpenCode Go 5-hour/weekly/monthly windows, and the Codex 5-hour and weekly windows, each with its reset or expiry time. DeepSeek and OpenCode keys come from DSH credentials, Codex reads the local Codex login; the panel refreshes every 60 seconds while shown and can be refreshed by hand.",
+    "detail": "docs/DETAIL.md"
+  }
+}

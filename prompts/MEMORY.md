@@ -14,9 +14,10 @@
 ## 本机已落地的定制
 
 - `@local/dsh-quality-bar`：系统提示注入“默认质量契约”（目标对齐、最小完整版、可扩展、可读、可验收、全中文）。
+- `@local/dsh-gpt-review`（2026-11-26）：默认系统提示词第 11 条「GPT 协作审查」——G1 目标/计划/技术栈、G2 代码、G3 交付前验收；只读、版本绑定、降级链、主代理签认与日志。细则在技能 `gpt-collab-review`；子代理模型已授权 `opencode-go/gpt-6-luna`、`gpt-5.6-luna`（**只对新会话生效**）。**首测：`gpt-6-luna` 子代理调用 5 秒即报 `PI_AI_ERROR`（0 token，上游 OpenAI 错误），直连 Go 接口却全部 200；`gpt-5.6-luna` 报地区不支持。** 暂按不稳定处理：DSH 首次失败即转本机 Codex CLI（gpt-6.2-sol，`-s read-only --ephemeral`）。用户 2026-11-26 决定**不强制只读沙箱**（只读作为行为约束，靠材料白名单兜底）；条款 v3 待重启生效。回滚：删 `cordis.patch.yml` 里 `gpt-review-contract` 的 insert 块。
 - `@local/dsh-ai-tips`：右栏“AI 技巧”可折叠面板（提示词写法、模糊需求五要素、验收清单）。
 - `@local/dsh-config-autobackup`：创造模式（cordis preset）会话触发配置快照到 `D:\ds_work\dsh-config-backup\snapshots`，保留最近 10 份。
-- 技能 `vague-requirement-sop`：模糊需求补全 SOP（8 阶段 + 3 个人工检查点 + loop）。
+- 技能 `vague-requirement-sop`：模糊需求补全 SOP（8 阶段 + 3 个人工检查点 + loop）。2026-11-29 增加 **S6.8 交付后整理**：只整理本次任务新建/改动的文件（清点→归位→命名与引用→去重），删除需清单、证据与备份；质量契约第 5 条同步扩写“克制范围与收尾”。
 - 备份工具：`D:\ds_work\dsh-config-kit\`（backup / build-repo / publish.ps1 / verify-backup / apply-cu-patch）。
 - `dsh-auto-memory-wh@1.0.2`（第三方 MIT）：2026-11-25 安装，方案 A 试用中；数据目录 `~/.dsh/memory-wh`；与 `@local/dsh-memory` 并存（对照），**需重启 DSH 后生效**；2026-12-02 10:00 审查效果。
 - CU 优化补丁：`patches/`；重装插件后运行 `apply-cu-patch.ps1` 重放。
@@ -33,3 +34,4 @@
 - DSH 已于 2026-11-25 升级到 0.2.2-rc.5，`post-upgrade-check.mjs` 自检 `ok:true`；`dsh-find-plugin` 因 dsh-tools 版本要求被跳过（预期）。
 - 升级后 CU 工具正常，但插件提示 `hostBridgeUnverified: 0.2.2-rc.5`；若桌面操作异常，重装 `dsh-computer-use-win` 并运行 `apply-cu-patch.ps1`。
 - 安全整改中“只报告未执行”的项：明文 NapCat token、credentials 备份、ACL、自动领券（用户要求保留 NapCat/jet-hub，未改行为）。
+- DSH GPT 首调失败已复现（`PI_AI_ERROR`，0 token，上游 OpenAI）；重启后若仍稳定失败，把技能降级链改成 Codex 优先（只改技能，不动提示词）。
