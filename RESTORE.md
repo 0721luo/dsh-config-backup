@@ -4,12 +4,13 @@
 
 ## 0. 准备
 
-- Windows 10/11，Node.js **22+**（本机导出时是 Node 26.12.1）。
+- Windows 10/11，Node.js **26.13.1+**（24.x 系需 24.22.3+）。当前基线：DSH 0.2.2-rc.5 + Node 26.12.1；升到 0.2.3 前必须先升 Node。
 - 安装 DSH（版本以 `VERSION.json` 为准）：
   ```powershell
-  npm install -g @deepseek-ai/dsh@0.2.2-rc.3
+  $v = (Get-Content .\VERSION.json -Raw | ConvertFrom-Json).dshVersion
+  npm install -g "@deepseek-ai/dsh@$v"
   ```
-  升级到更新版本前，先确认插件兼容性；本仓库对应 `0.2.2-rc.3`。
+  版本以 `VERSION.json` 的 `dshVersion` 为准；升级前先读 `docs/UPGRADE-CHECKLIST-0.2.3.md`。
 
 ## 1. 放回插件源码（`link:` 依赖需要绝对路径）
 
@@ -28,6 +29,12 @@
 | `plugins/mcu-mode` | `D:\ds_byside\mcu-mode` |
 | `plugins/qq-plugin-message` | `D:\ds_work\dsh-qq\plugin-message` |
 | `plugins/qq-plugin-files` | `D:\ds_work\dsh-qq\plugin-files` |
+| `plugins/dsh-memory` | `D:\ds_work\dsh-memory` |
+| `plugins/dsh-post-task-tests` | `D:\ds_work\dsh-post-task-tests` |
+| `plugins/dsh-quota-sidebar` | `D:\ds_work\dsh-quota-sidebar` |
+| `plugins/dsh-gpt-review` | `D:\ds_work\dsh-gpt-review` |
+
+> 注意：`dsh-gpt-review` 不在 `package.json` 的 `link:` 依赖里，而是靠 `cordis.patch.yml` 末尾 `gpt-review-contract` 的**绝对路径**（`D:\ds_work\dsh-gpt-review\index.js`）加载。换路径必须同时改这一处，否则条款静默不生效，且不会报错。
 
 **B. 换路径**：改 `config/profile-package.json` 里对应 `link:` 值，指向新位置。
 
@@ -85,4 +92,5 @@ dsh web
 
 - 会话历史、日志、存储不在备份内，无法恢复对话记录。
 - QQ/MCP 的授权令牌、`qq-scope.json` 不在备份内，需要重新授权。
-- DSH 升级后插件签名/版本要求可能变化；升级前先跑一次 `node D:\ds_work\dsh-config-kit\build-repo.mjs` 留快照。
+- DSH 升级后插件签名/版本要求可能变化；升级前先跑 `node D:\ds_work\dsh-config-kit\build-repo.mjs`，再 `git push` 并记下远端 HEAD 作为回滚点。
+- 仓库是**生成物**：`README.md` / `RESTORE.md` / `VERSION.json` / `config/` 都由 `build-repo.mjs` 重建，直接改仓库副本会在下次运行被覆盖。改文档请改 `D:\ds_work\dsh-config-kit\docs\` 下的源文件。

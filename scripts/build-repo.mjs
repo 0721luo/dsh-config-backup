@@ -143,7 +143,8 @@ async function main() {
     ['dsh-gpt-review', path.join('D:', 'ds_work', 'dsh-gpt-review')],
   ]
   for (const [name, src] of plugins) {
-    await copyTree(src, path.join(REPO, 'plugins', name))
+    const copied = await copyTree(src, path.join(REPO, 'plugins', name))
+    if (copied === 0) throw new Error('插件源缺失或为空：' + src)
   }
   // Test helpers may carry a hard-coded token; redact every copied text file.
   await sanitizeTree(path.join(REPO, 'plugins'))
@@ -216,6 +217,11 @@ async function main() {
     'Thumbs.db',
   ].join('\n') + '\n', 'utf8')
 
+  // 完整性断言：重建后必须存在的关键产物
+  for (const required of ['VERSION.json', 'config/profile-cordis.patch.yml', 'config/profile-package.json', '.gitignore']) {
+    if (!existsSync(path.join(REPO, required))) throw new Error('重建后缺少必要文件：' + required)
+  }
+
   // git 提交
   if (withGit) {
     const run = (cmdArgs) => execFileSync('git', cmdArgs, { cwd: REPO, stdio: 'pipe' }).toString().trim()
@@ -232,6 +238,8 @@ async function main() {
       return
     } catch (error) {
       process.stderr.write('git commit failed: ' + (error && error.message ? error.message : String(error)) + '\n')
+      process.exitCode = 1
+      return
     }
   }
   process.stdout.write(JSON.stringify({ ok: true, repo: REPO, committed: false }) + '\n')

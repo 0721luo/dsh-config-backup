@@ -10,6 +10,7 @@
  *
  * 用法：node verify-backup.mjs
  */
+import { createHash } from 'node:crypto'
 import { readFile, readdir, stat } from 'node:fs/promises'
 import { existsSync } from 'node:fs'
 import { execFileSync } from 'node:child_process'
@@ -66,6 +67,33 @@ const missingSkills = localSkills.filter(name => !repSkills.includes(name))
 const extraSkills = repSkills.filter(name => !localSkills.includes(name))
 if (missingSkills.length) problems.push('技能缺失：' + missingSkills.join(', '))
 if (extraSkills.length) warnings.push('仓库多出技能目录：' + extraSkills.join(', '))
+
+// 2b) 文件级比对：目录名一致不代表内容齐全
+const listFiles = async dir => {
+  const out = []
+  const walk = async d => {
+    for (const e of await readdir(d, { withFileTypes: true })) {
+      const p = path.join(d, e.name)
+      if (e.isDirectory()) await walk(p)
+      else if (e.isFile()) out.push(path.relative(dir, p).split(path.sep).join("/"))
+    }
+  }
+  await walk(dir)
+  return out.sort()
+}
+const sha256 = buf => createHash("sha256").update(buf).digest("hex")
+const skillDiffs = []
+for (const name of localSkills.filter(n => repSkills.includes(n))) {
+  const a = path.join(SKILLS, name)
+  const b = path.join(REPO, "skills", name)
+  const af = await listFiles(a)
+  const bf = await listFiles(b)
+  if (af.length !== bf.length) { skillDiffs.push(name + ": 文件数 " + af.length + " vs " + bf.length); continue }
+  const mainA = path.join(a, "SKILL.md")
+  const mainB = path.join(b, "SKILL.md")
+  if (existsSync(mainA) && existsSync(mainB) && sha256(await readFile(mainA)) !== sha256(await readFile(mainB))) skillDiffs.push(name + ": SKILL.md 内容不同")
+}
+if (skillDiffs.length) problems.push("技能内容不一致：" + skillDiffs.slice(0, 10).join("; "))
 
 // 3) 插件
 const expectedPlugins = ['dsh-ai-tips', 'dsh-quality-bar', 'dsh-config-autobackup', 'dsh-memory', 'dsh-post-task-tests', 'dsh-model-sidebar', 'dsh-archive-toggle', 'ashare-mode', 'mcu-mode', 'qq-plugin-message', 'qq-plugin-files', 'dsh-quota-sidebar', 'dsh-gpt-review']
