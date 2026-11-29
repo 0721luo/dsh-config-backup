@@ -68,7 +68,7 @@ if (missingSkills.length) problems.push('技能缺失：' + missingSkills.join('
 if (extraSkills.length) warnings.push('仓库多出技能目录：' + extraSkills.join(', '))
 
 // 3) 插件
-const expectedPlugins = ['dsh-ai-tips', 'dsh-quality-bar', 'dsh-config-autobackup', 'dsh-model-sidebar', 'dsh-archive-toggle', 'ashare-mode', 'mcu-mode', 'qq-plugin-message', 'qq-plugin-files']
+const expectedPlugins = ['dsh-ai-tips', 'dsh-quality-bar', 'dsh-config-autobackup', 'dsh-memory', 'dsh-post-task-tests', 'dsh-model-sidebar', 'dsh-archive-toggle', 'ashare-mode', 'mcu-mode', 'qq-plugin-message', 'qq-plugin-files', 'dsh-quota-sidebar', 'dsh-gpt-review']
 const repPlugins = await listDirs(path.join(REPO, 'plugins'))
 for (const name of expectedPlugins) if (!repPlugins.includes(name)) problems.push('插件缺失：' + name)
 const sensitiveHits = []
