@@ -31,7 +31,7 @@
 
 ## 待办
 
-- DSH 已于 2026-11-25 升级到 0.2.2-rc.5，`post-upgrade-check.mjs` 自检 `ok:true`；`dsh-find-plugin` 因 dsh-tools 版本要求被跳过（预期）。
+- DSH 已于 2026-11-25 升级到 0.2.2-rc.5，`post-upgrade-check.mjs` 自检 `ok:true`；`dsh-find-plugin` 因 peer 版本不兼容（要求 `dsh-tools ^0.1.x`，运行时是 0.2.2-rc.5）已于 2026-11-29 从 profile 的 dependencies 与 bundles 移除。
 - 升级后 CU 工具正常，但插件提示 `hostBridgeUnverified: 0.2.2-rc.5`；若桌面操作异常，重装 `dsh-computer-use-win` 并运行 `apply-cu-patch.ps1`。
 - 安全整改中“只报告未执行”的项：明文 NapCat token、credentials 备份、ACL、自动领券（用户要求保留 NapCat/jet-hub，未改行为）。
 - DSH GPT 首调失败已复现（`PI_AI_ERROR`，0 token，上游 OpenAI）；重启后若仍稳定失败，把技能降级链改成 Codex 优先（只改技能，不动提示词）。
