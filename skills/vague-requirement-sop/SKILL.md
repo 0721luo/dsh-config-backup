@@ -119,6 +119,12 @@ description: 需求模糊、目标不清或只有一句想法时使用：按 SOP
 
 **验收**：整理后跑一次测试或打开产物确认没坏；任务日志记「新建文件清单 + 去向 + 删除/归档项 + 未决」。
 
+**项目状态与全局记忆**（2026-12-04 起）：
+
+- 本次任务改变了项目的阶段、入口或阻塞，交付前覆盖更新该项目 `docs/STATUS.md`（六行：项目 / 当前阶段 / 关键约定 / 入口命令 / 未决问题 / 更新日期；模板 `D:\ds_work\dsh-config-kit\templates\STATUS.md`）。
+- 交付前核对状态文档与任务日志是否一致，不一致先改文档再交付。
+- 只有跨项目长期有效的规则才提议写进 `~/.dsh/memory/long-term.md`，并且要经用户确认，不自动提升。
+
 参考（2026-11-29 查阅，只取方法，不引入工具）：
 
 - [repo-cleanup](https://skills.rest/skill/repo-cleanup)（JunMA98/Computer-science-claude-skills）：结构、命名、文档、产物与配置卫生，输出可分批执行的安全清单；

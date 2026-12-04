@@ -253,12 +253,6 @@
             input:
               - text
               - image
-- id: agent-default-model
-  name: "@deepseek-ai/dsh-agent-default-model"
-  config:
-    provider: opencode-go
-    model: deepseek-v4.1-flash
-    reasoningEffort: low
 
 # Computer Use：精简工具方案（保留整树观察与批量执行），降低每轮工具 schema 固定开销。
 # 覆盖 bundle 行 mcp-dsh-computer-use-win 的 config；改回“全部”把 toolPreset 改为 full。
@@ -295,3 +289,8 @@
 - insert:
     - id: gpt-review-contract
       name: 'D:\ds_work\dsh-gpt-review\index.js'
+- id: agent-default-model
+  name: "@deepseek-ai/dsh-agent-default-model"
+  config:
+    provider: opencode-go
+    model: deepseek-v4.1-flash

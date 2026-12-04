@@ -1,0 +1,51 @@
+{
+  "name": "dsh-profile-web",
+  "private": true,
+  "dependencies": {
+    "@local/dsh-ai-tips": "link:D:/ds_work/dsh-ai-tips",
+    "@local/dsh-archive-toggle": "link:D:/ds_work/dsh-archive-toggle",
+    "@local/dsh-ashare-preset": "link:D:/ds_work/ashare-mode",
+    "@local/dsh-config-autobackup": "link:D:/ds_work/dsh-config-autobackup",
+    "@local/dsh-mcu-preset": "link:D:/ds_byside/mcu-mode",
+    "@local/dsh-memory": "link:D:/ds_work/dsh-memory",
+    "@local/dsh-model-sidebar": "link:D:/ds_work/dsh-model-sidebar",
+    "@local/dsh-post-task-tests": "link:D:/ds_work/dsh-post-task-tests",
+    "@local/dsh-quality-bar": "link:D:/ds_work/dsh-quality-bar",
+    "@local/dsh-quota-sidebar": "link:D:/ds_work/dsh-quota-sidebar",
+    "@noob-stupid/dsh-plugin-console": "^0.5.12",
+    "@wxg-prc-cpg/browser-skill-dsh-plugin": "^0.3.3",
+    "dsh-auto-memory-wh": "1.0.2",
+    "dsh-computer-use-win": "0.6.1",
+    "dsh-echocat-skill-panel": "^5.1.3",
+    "dsh-providers-hub": "https://gitee.com/iJetLi/deepseek-harness-codearts.git",
+    "dsh-whale-widget": "^0.3.15",
+    "dshmarket": "^1.66.47"
+  },
+  "dsh": {
+    "profile": {
+      "bundles": [
+        "@deepseek-ai/dsh-base",
+        "@deepseek-ai/dsh-web-app",
+        "dsh-echocat-skill-panel",
+        "dsh-whale-widget",
+        "dshmarket",
+        "@noob-stupid/dsh-plugin-console",
+        "@wxg-prc-cpg/browser-skill-dsh-plugin",
+        "@local/dsh-ashare-preset",
+        "@local/dsh-mcu-preset",
+        "dsh-providers-hub",
+        "@local/dsh-model-sidebar",
+        "@local/dsh-archive-toggle",
+        "dsh-computer-use-win",
+        "@local/dsh-quality-bar",
+        "@local/dsh-ai-tips",
+        "@local/dsh-config-autobackup",
+        "@local/dsh-memory",
+        "dsh-auto-memory-wh",
+        "@local/dsh-quota-sidebar",
+        "@local/dsh-post-task-tests"
+      ],
+      "patchReload": "live"
+    }
+  }
+}

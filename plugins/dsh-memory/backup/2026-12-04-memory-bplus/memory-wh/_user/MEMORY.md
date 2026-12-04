@@ -1,0 +1,15 @@
+- [GPT 协作审查纳入默认提示词的偏好](gpt-collaboration-review-default.md) — 用户要求所有任务默认让 GPT 负责目标、计划、技术栈审查、代码审查与最终验收
+- [偏好自然、少 AI 味的中文写作](prefers-low-ai-tone-chinese-writing.md) — 中文写作希望语气自然、少套话，不堆砌“首先、其次、最后”等模板化结构。
+- [报告材料需要简洁的书面总结](prefers-simple-written-report-summaries.md) — 交报告的文案应为书面总结，涵盖学习内容和活动，简洁不复杂，而非口播稿。
+- [DSH 版本策略：留在 0.2.2-rc.5，不升级](dsh-stays-on-0-2-2-rc5.md) — 用户决定本机 DSH 保持在 0.2.2-rc.5，不跟进升级，除非其明确要求
+- [project-summary-39429eb10ba2ec3b6f65902596758b6e](project-summary-39429eb10ba2ec3b6f65902596758b6e.md) — 用户曾有一个 Hitbox 自制项目，后决定先买成品试水并取消 DIY 阶段。
+- [涉及人工组装前需提前提醒](remind-before-manual-assembly-steps.md) — 用户没有相关组装经验，要求遇到需要人动手的步骤时提前提醒。
+- [机械结构审查必须做运动学干涉验证，不能只查静态几何](mechanical-review-must-include-kinematics.md) — 用户要求外壳/机构类设计不仅静态几何正确，还要用动画验证全行程运动是否符合物理规律。
+- [project-summary-713a21b39a10aa74cb52cab735abd430](project-summary-713a21b39a10aa74cb52cab735abd430.md) — 用户理解并重视交易成本对策略的拖累，评估策略时会先扣除往返成本。
+- [project-summary-ae96aed55d7d5da40a9cfa8269f86316](project-summary-ae96aed55d7d5da40a9cfa8269f86316.md) — 用户在量化预测类项目中需要区分官方评分指标（相关系数加权）与收益率、准确率等常见指标。
+- [安全取舍由用户拍板](user-decides-security-tradeoffs.md) — 遇到只读强制、密钥轮换等安全取舍时，用户倾向被告知风险后自行决定
+- [project-summary-c47af630233ec25806bb73b78c3c2265](project-summary-c47af630233ec25806bb73b78c3c2265.md) — 处理无坐标系约定的 STL 模型时，必须切片测量端面方向后再对齐定位。
+- [project-summary-c48bb96ae12ae3acc7a8626588e8921a](project-summary-c48bb96ae12ae3acc7a8626588e8921a.md) — 用户偏好审查工作交给子代理通道执行，允许失败后切换到备用通道，并接受以行为约束代替强制只读
+- [project-summary-a8a1c729d7aea9aff5cbc03e0b6b8d44](project-summary-a8a1c729d7aea9aff5cbc03e0b6b8d44.md) — 用户的 QQ 客户端群列表偶发渲染卡死，重启客户端后即可恢复
+- [project-summary-b51dcbd71d2c171fa76a1828255065a1](project-summary-b51dcbd71d2c171fa76a1828255065a1.md) — 用户修读计算物理课程，作业与课件通过 QQ 群发布，完成后需上传提交
+- [project-summary-d4c9aad001921a177c010cb2dee3db46](project-summary-d4c9aad001921a177c010cb2dee3db46.md) — 用户在练习式学习中偏好先批改已答题目、纠错后再进入下一讲。

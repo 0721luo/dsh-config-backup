@@ -1,0 +1,3 @@
+- [开发分的评分口径](dev-score-weighting-definition.md) — 开发分＝官方评分器在公开20个交易日上，三个目标Pearson相关按0.2/0.3/0.5加权
+- [单日一次往返的交易成本拖累约38%](roundtrip-cost-drag-38pct.md) — 买入5.1元+卖出10.1元=往返0.152%，每日一次、年250次粗略拖累约38%，高频策略不可行
+- [先批改已答题目，再进入下一讲](grade-answers-before-next-lesson.md) — 用户答完题后希望先逐题批改纠错，再继续新课内容

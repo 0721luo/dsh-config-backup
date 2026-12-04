@@ -1,0 +1,2 @@
+- [计算物理课程作业通过 QQ 群发布与提交](computational-physics-course-qq-homework-flow.md) — 用户修读计算物理课程，作业以群文件/图片题形式发布，完成后需在截止前上传提交
+- [QQ 群列表渲染卡死时重启客户端可恢复](qq-group-list-render-freeze-restart.md) — QQ 客户端群列表渲染卡死后，重启 QQ 即可恢复群列表并继续读取群文件

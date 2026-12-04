@@ -1,0 +1,2 @@
+- [Hitbox 项目改为购买成品试水](hitbox-diy-project-decisions.md) — 项目 G1 已完成、G2 取消；改为买成品 leverless，优先 GP2040-CE 可自刷和热插拔，并做到手验收。
+- [STL 无坐标系约定，对齐前必须切片量出杯底/杯口](stl-orientation-verify-by-slicing.md) — 对齐 STL 前先切片测量哪一端是封闭端，避免轴向装反导致假碰撞。

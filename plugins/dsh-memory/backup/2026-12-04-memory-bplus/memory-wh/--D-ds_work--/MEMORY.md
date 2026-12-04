@@ -1,0 +1,2 @@
+- [sts2-ai-project-status](sts2-ai-project-status.md) — STS2 铁甲 A10 离线 AI 项目阶段状态：P0-1 关、P0-3 部分关、训练达标
+- [审查通道策略：DSH 优先、失败转 Codex](dsh-codex-review-channel-policy.md) — 审查默认走 DSH 子代理，首次失败或同会话连续两次失败后改走 Codex，只读靠行为约束而非沙箱
