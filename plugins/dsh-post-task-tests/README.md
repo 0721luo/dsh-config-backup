@@ -58,7 +58,7 @@ node D:\ds_work\dsh-post-task-tests\bin\run.mjs --project D:\ds_work\dsh-config-
 - M5 assert 检查：✅（`assert-selfcheck` 通过）；Python 项目优先使用 `.venv` 的 python
 - M5.5 多检查调度：✅（syntax + assert-selfcheck 同轮；每轮最多 3 个、60s 冷却）
 - M6 CI 模板：✅ `templates/github-workflow.yml`、`templates/lefthook.yml`（需复制到项目）
-- 试点：`dsh-config-kit`（syntax + assert-selfcheck）、`ashare`（pytest，213 passed）
+- 试点：`dsh-config-kit`（syntax + assert-selfcheck）
 - CLI 模拟：`node bin/simulate.mjs --project <dir> [--attempts N] [--fail]`
 
 > 事件接线切换（scheduler）需要一次 DSH 重启才在会话中生效；CLI 路径已独立验证。

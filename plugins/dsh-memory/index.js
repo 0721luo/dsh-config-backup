@@ -1,11 +1,12 @@
 /**
  * Cross-session long-term memory.
  *
- * Injects `~/.dsh/memory/long-term.md` (override with DSH_MEMORY_FILE) as one
- * system-prompt section. The section reads the file on every assembly, so an
- * edit with the normal file tools is visible in the next turn without a restart.
- * Empty or missing files add nothing. Content is background only: the prompt
- * tells the model not to recite it.
+ * Injects `~/.dsh/memory/long-term.md` (override with DSH_MEMORY_FILE) as a
+ * required dynamic runtime-context entry (a sourced user-role snapshot in DSH
+ * 0.3.0-rc.2), not as part of the cached system prompt. The text provider reads
+ * the file on every assembly and admission refresh, so a normal file edit is
+ * visible when the snapshot is refreshed. Empty or missing files add nothing.
+ * Content is background only: the wrapper tells the model not to recite it.
  */
 import { existsSync, readFileSync } from 'node:fs'
 import { homedir } from 'node:os'
@@ -32,9 +33,12 @@ function readMemory() {
 }
 
 export function apply(ctx) {
-  ctx.systemPrompt.section({
+  ctx.systemPrompt.context({
     name: 'memory:long-term',
-    order: 90,
+    // Background preferences come after DSH's operational runtime facts
+    // (working directory / sandbox / approval / subagent delegation / CLI paths).
+    order: 1000,
+    required: true,
     interpolate: false,
     text: () => {
       const text = readMemory()

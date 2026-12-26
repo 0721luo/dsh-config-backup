@@ -3,16 +3,22 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "向默认系统提示词注入第 11 条：GPT 协作审查（目标/计划/技术栈审查、代码审查、最终验收、只读边界与降级链）。",
+  "description": "向默认系统提示词注入第 11 条独立审查检查点契约：CP0–CP3、统一 R/C/U、只读边界、同档复核、预算与证据裁决。",
   "main": "index.js",
   "exports": {
     ".": "./index.js"
   },
   "files": [
     "index.js",
+    "cordis.patch.yml",
     "README.md"
   ],
   "scripts": {
     "test": "node --test tests/"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
   }
 }

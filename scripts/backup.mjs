@@ -154,8 +154,6 @@ async function main() {
     ['dsh-config-autobackup', path.join('D:', 'ds_work', 'dsh-config-autobackup')],
     ['dsh-model-sidebar', path.join('D:', 'ds_work', 'dsh-model-sidebar')],
     ['dsh-archive-toggle', path.join('D:', 'ds_work', 'dsh-archive-toggle')],
-    ['ashare-mode', path.join('D:', 'ds_work', 'ashare-mode')],
-    ['mcu-mode', path.join('D:', 'ds_byside', 'mcu-mode')],
     ['qq-plugin-message', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-message')],
     ['qq-plugin-files', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-files')],
     ['dsh-memory', path.join('D:', 'ds_work', 'dsh-memory')],

@@ -1,6 +1,6 @@
 ---
 name: bib-search-citation
-description: Search and cite from local BibTeX/BibLaTeX .bib libraries, including Zotero exports. Use to find, filter, preview, export, or generate LaTeX/Typst citation snippets by topic, author, year, venue, DOI, arXiv ID, keywords, abstract, fields, recency, or claim support. Do not use for manuscript writing or polishing.
+description: "Search and cite from local BibTeX/BibLaTeX .bib libraries, including Zotero exports. 中文触发：查文献、找参考文献、检索 BibTeX/BibLaTeX/Zotero、按作者/年份/期刊/关键词找论文、生成引用片段、导出 BibTeX、核对 DOI/arXiv、找支撑某观点的引用。Do not use for manuscript writing or polishing."
 when_to_use: >-
   Trigger on prompts like "search my references.bib", "find papers by author/year/venue",
   "Mamba papers after 2024", "generate \cite{} snippets", "export selected BibTeX",

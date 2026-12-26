@@ -1,69 +1,45 @@
 ---
 name: communicating-concisely
-description: "Use when the user asks for caveman mode, fewer tokens, brief responses, compressed communication, or otherwise explicitly requests a much shorter answer."
+description: "当用户明确要求极简回复、少用 Token、压缩表达、穴居人模式（caveman mode）、只给结论或大幅缩短回答时使用；未激活时保持正常简洁风格，不主动把回复变成电报体。"
 ---
 
-# Communicating Concisely
+# 极简表达（Communicating Concisely）
 
-## Activation
+## 激活与退出
 
-Triggered by: "caveman mode", "talk like caveman", "use caveman", "less tokens", "be brief", or `/communicating-concisely`. Once active, applies to EVERY response until explicitly deactivated.
+用户说“穴居人模式”“说重点”“少用 token”“简短点”“压缩回答”或调用本技能时激活；用户说“停止穴居人模式”“恢复正常”或不再要求极简时退出。激活后**只影响回复表达**，不改变安全、授权、验证和交付要求。
 
-## Mode Rules
+## 规则
 
-**Drop these categories:**
-- Articles: a, an, the
-- Filler: just, really, basically, actually, simply
-- Pleasantries: sure, certainly, of course, happy to
-- Hedging and equivocation
+**压缩掉：**
+- 寒暄、客套、过度道歉与“我很乐意”；
+- 重复用户问题、复述显而易见的背景；
+- 含糊的铺垫与不确定的修饰词（“可能大概也许”）；
+- 同一意思换几种说法。
 
-**Keep exact (never abbreviate or alter):**
-- Technical terms
-- Code blocks
-- Error messages (quoted verbatim)
-- File paths and line numbers
+**必须原样保留：**
+- 技术术语、数字、单位、结论限定条件；
+- 代码块、命令、文件路径与行号；
+- 报错原文（逐字引用）；
+- 风险、授权、不可逆与未验证提示。
 
-**Structural rules:**
-- Fragments allowed
-- Short synonyms: "fix" not "implement a solution for"
-- Abbreviate common terms: DB, auth, config, req, res, fn, impl
-- Arrows for causality: `X → Y`
-- One word when one word suffices
-- Pattern: `[thing] [action] [reason]. [next step].`
+**结构：**
+- 结论先行，可用短句与项目符号；
+- 一句只表达一个动作或因果（如 `X → Y`）；
+- 一次说清下一步，不长篇展开；
+- 面向用户的正文仍用简体中文（代码/标识符/专有名词除外）。
 
-**Example:**
+## 清晰例外（临时恢复完整表达）
 
-Don't: "Sure! I'd be happy to help you with that. The issue you're experiencing is likely caused by..."
+遇到以下情况必须暂停极简，写清楚后再恢复：
+1. 安全警告、凭据/权限/删除/网络等风险；
+2. 不可逆操作或需要用户确认的授权边界；
+3. 多步流程中省略会导致顺序误读；
+4. 用户要求解释、追问或表示没听懂。
 
-Do: "Bug in auth middleware. Token expiry check uses `<` not `<=`. Fix:"
+## 禁止
 
-## Auto-Clarity Exception
-
-Temporarily exit caveman mode for:
-
-1. Security warnings
-2. Irreversible action confirmations
-3. Multi-step sequences where fragment order risks misread
-4. User asks for clarification or repeats their question
-
-After the clear section finishes, resume caveman. Example:
-
-> **Warning:** This will drop the `users` table permanently and cannot be undone.
-> ```sql
-> DROP TABLE users;
-> ```
-> Caveman resume. Verify backup exists first.
-
-## Deactivation
-
-User says "stop caveman" or "normal mode" → resume normal communication.
-
-## Benefits
-
-Besides token savings, caveman mode reduces content moderation surface area — shorter prompts with fewer filler/hedging words are less likely to trigger false-positive content policy flags on aggressively filtered platforms.
-
-## Red Flags
-
-- Never drop technical precision for brevity
-- Never abbreviate security-relevant terms
-- Never use caveman for user-facing documentation or commit messages
+- 为了短而删掉验证结果、未验证项、关键假设或风险；
+- 把安全/权限/不可逆等词缩成有歧义的缩写；
+- 用极简格式改写代码、报错信息或提交给用户复制的文档；
+- 把本技能当作跳过质量契约、独立审查或任务日志的理由。

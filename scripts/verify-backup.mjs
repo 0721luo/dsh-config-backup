@@ -96,7 +96,7 @@ for (const name of localSkills.filter(n => repSkills.includes(n))) {
 if (skillDiffs.length) problems.push("技能内容不一致：" + skillDiffs.slice(0, 10).join("; "))
 
 // 3) 插件
-const expectedPlugins = ['dsh-ai-tips', 'dsh-quality-bar', 'dsh-config-autobackup', 'dsh-memory', 'dsh-post-task-tests', 'dsh-model-sidebar', 'dsh-archive-toggle', 'ashare-mode', 'mcu-mode', 'qq-plugin-message', 'qq-plugin-files', 'dsh-quota-sidebar', 'dsh-gpt-review']
+const expectedPlugins = ['dsh-ai-tips', 'dsh-quality-bar', 'dsh-config-autobackup', 'dsh-memory', 'dsh-post-task-tests', 'dsh-model-sidebar', 'dsh-archive-toggle', 'qq-plugin-message', 'qq-plugin-files', 'dsh-quota-sidebar', 'dsh-gpt-review']
 const repPlugins = await listDirs(path.join(REPO, 'plugins'))
 for (const name of expectedPlugins) if (!repPlugins.includes(name)) problems.push('插件缺失：' + name)
 const sensitiveHits = []

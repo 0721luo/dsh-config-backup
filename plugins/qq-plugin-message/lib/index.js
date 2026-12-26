@@ -538,8 +538,10 @@ export function apply(ctx, config = {}) {
 			aborted: exec.signal.aborted,
 			elapsedMs: Date.now() - startedAt,
 			...(failed ? { error: payload.error } : {}),
-			...(payload !== undefined ? { data: payload } : {}),
-			...(sandbox !== undefined ? { sandbox } : {}),
+			...(payload !== undefined || sandbox !== undefined
+				? { data: { ...(payload ?? {}), ...(sandbox !== undefined ? { sandbox } : {}) } }
+				: {}),
+			...(sandbox !== undefined ? {} : {}),
 			stdout,
 			stderr
 		};

@@ -52,7 +52,6 @@
 | dsh-echocat-skill-panel | 5.1.3 | 每轮技能审计、技能管理器、缺失翻译 | 额外模型调用 |
 | dsh-whale-widget | 0.3.15 | 余额/今日消耗挂件 | 60 秒轮询 |
 | dsh-providers-hub | 0.2.1-rc.3 | 账号池/静默刷新/自动签到/本地网关 :8326 | 自动签到已开 |
-| @local/* 四个 | 1.0.0 | ashare/mcu 两个 preset、右栏模型选择、归档开关 | 前两者是 preset；后两者 host 为空壳、纯前端 |
 | dsh-find-plugin | 0.4.0 | 插件发现 | **不兼容，未加载** |
 
 ### 2.2 真实冲突与重复（按影响排序）
@@ -191,7 +190,7 @@
 | P1 | persona 加中文约束；关 auto-checkin；关 echocat translateMissing/allowInstall；whale 降频 | 中文保障 + 后台成本/合规 | 低 |
 | P1 | 三套安装入口留一；浏览器能力分工并删排他措辞；qq 补 scope/重新授权；修 bsk 技能与工具面对不上 | 消除冲突/死技能 | 低-中（要改配置/插件） |
 | P2 | CU 右键菜单观察、动作后差异摘要、batch 末尾按需（详见 02） | 交互体验 + 大额 token | 中（改代码） |
-| P3 | 过度防御条目放宽；压缩 6 条超长技能描述；dsh-find-plugin 清理；技能合并（ashare×4、using-aegis） | 长期可维护性 | 低 |
+| P3 | 过度防御条目放宽；压缩 6 条超长技能描述；dsh-find-plugin 清理 | 长期可维护性 | 低 |
 
 ---
 

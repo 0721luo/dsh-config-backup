@@ -1,96 +1,96 @@
-# 恢复步骤（换机 / 重装系统）
+# 恢复步骤（DSH 0.3.0-rc.2）
 
-> 目标：把本仓库恢复成一台可用的 DSH Web 环境。预计 20–40 分钟，取决于依赖下载速度。
+> 适用于本仓库 2026-12-26 的快照。恢复会写入 `%USERPROFILE%\.dsh` 和若干本地插件路径；先在目标机器备份现有目录，或使用测试 Windows 账户。
 
 ## 0. 准备
 
-- Windows 10/11，Node.js **26.13.1+**（24.x 系需 24.22.3+）。当前基线：DSH 0.2.2-rc.5 + Node 26.12.1；升到 0.2.3 前必须先升 Node。
-- 安装 DSH（版本以 `VERSION.json` 为准）：
-  ```powershell
-  $v = (Get-Content .\VERSION.json -Raw | ConvertFrom-Json).dshVersion
-  npm install -g "@deepseek-ai/dsh@$v"
-  ```
-  版本以 `VERSION.json` 的 `dshVersion` 为准；升级前先读 `docs/UPGRADE-CHECKLIST-0.2.3.md`。
+- Windows 10/11。
+- Node.js 满足 DSH 0.3.0-rc.2 的引擎要求：`^24.22.3 || >=26.13.1`；并安装 pnpm。
+- 安装 DSH 0.3.0-rc.2：`npm install -g @deepseek-ai/dsh@0.3.0-rc.2`，随后 `dsh --version` 应输出 `0.3.0-rc.2`。
+- 将本仓库克隆或下载到本机，例如 `D:\dsh-config-backup`。
 
-## 1. 放回插件源码（`link:` 依赖需要绝对路径）
+## 1. 放回插件源码
 
-`config/profile-package.json` 里的本地插件是 `link:` 绝对路径，恢复时二选一：
+`config/profile-package.json` 的 `link:` 依赖和 `config/profile-cordis.patch.yml` 的两处 QQ 插件路径都是绝对路径。使用下表中的目标路径时无需修改配置；若目标路径不同，要同步修改这两个文件。
 
-**A. 保持原路径（最简单）**：把 `plugins/` 下各目录复制到：
-
-| 仓库内 | 恢复到 |
+| `plugins/` 内目录 | 恢复目标 |
 |---|---|
-| `plugins/dsh-ai-tips` | `D:\ds_work\dsh-ai-tips` |
-| `plugins/dsh-quality-bar` | `D:\ds_work\dsh-quality-bar` |
-| `plugins/dsh-config-autobackup` | `D:\ds_work\dsh-config-autobackup` |
-| `plugins/dsh-model-sidebar` | `D:\ds_work\dsh-model-sidebar` |
-| `plugins/dsh-archive-toggle` | `D:\ds_work\dsh-archive-toggle` |
-| `plugins/ashare-mode` | `D:\ds_work\ashare-mode` |
-| `plugins/mcu-mode` | `D:\ds_byside\mcu-mode` |
-| `plugins/qq-plugin-message` | `D:\ds_work\dsh-qq\plugin-message` |
-| `plugins/qq-plugin-files` | `D:\ds_work\dsh-qq\plugin-files` |
-| `plugins/dsh-memory` | `D:\ds_work\dsh-memory` |
-| `plugins/dsh-post-task-tests` | `D:\ds_work\dsh-post-task-tests` |
-| `plugins/dsh-quota-sidebar` | `D:\ds_work\dsh-quota-sidebar` |
-| `plugins/dsh-gpt-review` | `D:\ds_work\dsh-gpt-review` |
-
-> 注意：`dsh-gpt-review` 不在 `package.json` 的 `link:` 依赖里，而是靠 `cordis.patch.yml` 末尾 `gpt-review-contract` 的**绝对路径**（`D:\ds_work\dsh-gpt-review\index.js`）加载。换路径必须同时改这一处，否则条款静默不生效，且不会报错。
-
-**B. 换路径**：改 `config/profile-package.json` 里对应 `link:` 值，指向新位置。
-
-## 2. 恢复基础配置
+| `dsh-ai-tips` | `D:\ds_work\dsh-ai-tips` |
+| `dsh-config-autobackup` | `D:\ds_work\dsh-config-autobackup` |
+| `dsh-gpt-review` | `D:\ds_work\dsh-gpt-review` |
+| `dsh-memory` | `D:\ds_work\dsh-memory` |
+| `dsh-post-task-tests` | `D:\ds_work\dsh-post-task-tests` |
+| `dsh-quality-bar` | `D:\ds_work\dsh-quality-bar` |
+| `dsh-quota-sidebar` | `D:\ds_work\dsh-quota-sidebar` |
+| `qq-plugin-files` | `D:\ds_work\dsh-qq\plugin-files` |
+| `qq-plugin-message` | `D:\ds_work\dsh-qq\plugin-message` |
 
 ```powershell
-$src = "D:\path\to\dsh-config-backup"
-$dst = "$HOME\.dsh"
-$prof = "$dst\profiles\web"
-New-Item -ItemType Directory -Force -Path $prof | Out-Null
+$repo = 'D:\dsh-config-backup'
+$src = Join-Path $repo 'plugins'
 
-Copy-Item "$src\config\profile-package.json"       "$prof\package.json" -Force
-Copy-Item "$src\config\profile-cordis.patch.yml"   "$prof\cordis.patch.yml" -Force
-Copy-Item "$src\config\profile-compatibility.json" "$prof\compatibility.json" -Force
-Copy-Item "$src\config\profile-cordis.yml"         "$prof\cordis.yml" -Force
-Copy-Item "$src\config\profile-pnpm-lock.yaml"     "$prof\pnpm-lock.yaml" -Force
-Copy-Item "$src\config\profile-pnpm-workspace.yaml" "$prof\pnpm-workspace.yaml" -Force
-Copy-Item "$src\config\home-cordis.patch.yml"      "$dst\cordis.patch.yml" -Force
-robocopy "$src\skills" "$dst\skills" /E
+robocopy "$src\dsh-ai-tips"          'D:\ds_work\dsh-ai-tips'          /E
+robocopy "$src\dsh-config-autobackup" 'D:\ds_work\dsh-config-autobackup' /E
+robocopy "$src\dsh-gpt-review"        'D:\ds_work\dsh-gpt-review'        /E
+robocopy "$src\dsh-memory"            'D:\ds_work\dsh-memory'            /E
+robocopy "$src\dsh-post-task-tests"   'D:\ds_work\dsh-post-task-tests'   /E
+robocopy "$src\dsh-quality-bar"       'D:\ds_work\dsh-quality-bar'       /E
+robocopy "$src\dsh-quota-sidebar"     'D:\ds_work\dsh-quota-sidebar'     /E
+robocopy "$src\qq-plugin-files"       'D:\ds_work\dsh-qq\plugin-files'   /E
+robocopy "$src\qq-plugin-message"     'D:\ds_work\dsh-qq\plugin-message' /E
 ```
 
-## 3. 填写被脱敏的凭据
+`robocopy` 退出码 1 表示已复制文件，属于正常结果。
 
-打开 `~/.dsh/profiles/web/cordis.patch.yml`，把下面两个占位符换成真实值：
-
-- QQ 只读插件的 `token:` → 你自己的 NapCat OneBot token
-- 其余 `<已脱敏>` 字段（如有）
-
-> 不要从旧电脑复制 `.credentials.yaml`：模型账号凭据请在本机重新登录生成。
-
-## 4. 安装 profile 依赖
+## 2. 放回基础配置
 
 ```powershell
-cd "$HOME\.dsh\profiles\web"
+$repo = 'D:\dsh-config-backup'
+$dsh  = Join-Path $HOME '.dsh'
+$prof = Join-Path $dsh 'profiles\web'
+New-Item -ItemType Directory -Force -Path $prof | Out-Null
+
+Copy-Item "$repo\config\profile-package.json"        "$prof\package.json"         -Force
+Copy-Item "$repo\config\profile-cordis.patch.yml"    "$prof\cordis.patch.yml"     -Force
+Copy-Item "$repo\config\profile-compatibility.json"  "$prof\compatibility.json"   -Force
+Copy-Item "$repo\config\profile-cordis.yml"          "$prof\cordis.yml"           -Force
+Copy-Item "$repo\config\profile-pnpm-lock.yaml"      "$prof\pnpm-lock.yaml"       -Force
+Copy-Item "$repo\config\profile-pnpm-workspace.yaml" "$prof\pnpm-workspace.yaml"  -Force
+Copy-Item "$repo\config\home-cordis.patch.yml"       "$dsh\cordis.patch.yml"      -Force
+robocopy "$repo\skills" "$dsh\skills" /E
+```
+
+## 3. 填写被替换的敏感值
+
+打开 `%USERPROFILE%\.dsh\profiles\web\cordis.patch.yml`：
+
+- 若使用 QQ 群文件只读插件，把 `<请在此填写你的 OneBot token>` 换成自己的 NapCat OneBot token；
+- 若还有其他 `<已脱敏>` 字段，换成对应值。
+
+不要从其他机器复制 `.credentials.yaml`；模型账号在 DSH 设置中重新登录。
+
+## 4. 安装 Profile 依赖
+
+```powershell
+Set-Location "$HOME\.dsh\profiles\web"
 pnpm install
 ```
 
-（这一步把 `link:` 本地插件与 npm 插件解析到 `node_modules`。若没有 pnpm：`npm i -g pnpm`。）
+若没有 pnpm，先安装（例如 `npm install -g pnpm`）。`link:` 依赖要求第 1 步的插件目录已经存在。
 
-## 5. 启动与验证
+## 5. 启动与核对
 
 ```powershell
 dsh web
 ```
 
-检查清单：
-
-- [ ] 页面能打开，`设置 → 插件` 里能看到 `@local/dsh-ai-tips`、`@local/dsh-quality-bar`、`@local/dsh-config-autobackup` 以及原有插件。
-- [ ] 右栏出现“AI 技巧”入口（若没有，刷新一次页面）。
-- [ ] 新建一个“创造模式”会话，`D:\ds_work\dsh-config-backup\snapshots` 下出现新快照（自动备份生效）。
-- [ ] 让模型回答一句话，检查输出为简体中文（quality-bar 生效）。
-- [ ] 需要模型账号时，在设置里重新登录 DeepSeek。
+- 在“设置 → 插件”中核对已加载：`@local/dsh-ai-tips`、`@local/dsh-config-autobackup`、`@local/dsh-gpt-review`、`@local/dsh-memory`、`@local/dsh-post-task-tests`、`@local/dsh-quality-bar`、`dsh-quota-sidebar`，以及配置中挂载的 QQ 只读插件。
+- 发一条测试消息；若启用 QQ 群文件工具，确认 token 已填写且任务授权有效。
+- 模型账号与 API 凭据需在恢复后的环境中重新配置。
 
 ## 6. 已知限制
 
-- 会话历史、日志、存储不在备份内，无法恢复对话记录。
-- QQ/MCP 的授权令牌、`qq-scope.json` 不在备份内，需要重新授权。
-- DSH 升级后插件签名/版本要求可能变化；升级前先跑 `node D:\ds_work\dsh-config-kit\build-repo.mjs`，再 `git push` 并记下远端 HEAD 作为回滚点。
-- 仓库是**生成物**：`README.md` / `RESTORE.md` / `VERSION.json` / `config/` 都由 `build-repo.mjs` 重建，直接改仓库副本会在下次运行被覆盖。改文档请改 `D:\ds_work\dsh-config-kit\docs\` 下的源文件。
+- 不含会话历史、日志、存储、长期记忆和凭据，无法恢复这些数据。
+- 插件仅备份运行时源码，不含测试、开发文档、任务日志和备份目录。
+- 本文是静态恢复清单，未在全新机器上实际启动验证；恢复后需按第 5 步做本机冒烟测试。
+- `docs/`、`prompts/`、`task-logs/`、`scripts/`、`PUBLISH.md` 属于历史资料，不适用于当前版本。

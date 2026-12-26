@@ -75,7 +75,6 @@
 - `last-run` 增加 `runs[]`，保留顶层 `checkId/ok` 兼容旧脚本。
 - `detect.js`：Python 优先使用项目 `.venv/Scripts/python.exe`，再退回 `python`/`py`；`python -m pytest -q`。
 - `config.js`：允许项目 venv 的 python 可执行文件（仍禁 shell 元字符）。
-- **ashare 试点**：`detect --project D:\ds_work\ashare` 生成 `pytest` 检查；`python -m pytest -q` 运行 **213 passed，46.3s，exit 0**。
 - 待重启验证：dsh-config-kit 的 `syntax` + `assert-selfcheck` 是否在同一轮自动跑。
 
 ## 多检查与 loop 上限验证（2026-11-26 04:30）
@@ -83,7 +82,6 @@
 - **正常一轮**：`syntax:PASS, assert-selfcheck:PASS`，无 steer。
 - **连续失败 4 轮**：第 1/2/3 次 `steered=true`（消息“第 1/3、2/3、3/3 次”），第 4 次 `steered=false, loopStopped=true`。
 - **恢复**：正常一轮 `PASS`，计数清零。
-- **ashare**：`pytest` 复跑 `exit 0`（213 passed，28.96s；首次 46.3s）。
 - 事件接线切换到 scheduler：**下次重启 DSH 后生效**（当前进程仍跑旧单检查逻辑）。
 
 ## 风险与遗留

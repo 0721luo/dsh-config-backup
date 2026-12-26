@@ -1,6 +1,6 @@
 ---
 name: latex-thesis-zh
-description: 中文 LaTeX 学位论文助手，面向已有 .tex 硕博论文工程：编译诊断、GB/T 7714、模板识别、结构/格式/公式断行、术语一致性、逻辑与文献综述、方法/工程应用章、标题优化、去 AI 味、主张前置（自我削弱/免责句后置）检查、单元润色与漂移核对、盲审隐匿、对照学校规范逐项终检。触发词：学位论文/毕业论文/硕士/博士论文/润色这段/润色这一节/单元润色/核对润色。英文论文用 latex-paper-en，审稿总评用 paper-audit。
+description: 中文 LaTeX 学位论文助手，仅面向已有 .tex 硕博论文工程：编译诊断、GB/T 7714、模板识别、结构/格式/公式断行、术语一致性、逻辑与文献综述、方法/工程应用章、标题优化、去 AI 味、主张前置（自我削弱/免责句后置）检查、单元润色与漂移核对、盲审隐匿、对照学校规范逐项终检。触发词：学位论文/毕业论文/硕士/博士论文/学位论文润色/润色这一节/单元润色/核对润色。英文论文用 latex-paper-en，审稿总评用 paper-audit。
 when_to_use: >-
   触发于“毕业论文/学位论文/硕士论文/博士论文”“XeLaTeX 编译失败”“GB/T 7714 检查参考文献”
   “公式编号挤到下一行”“双语题注/续图/长表留白”“每章最多 5 节”“章引言/一段式/两段式/本章小结怎么写”“各级段落职责/结构重复/写作冗余”“工程应用/系统实现章怎么写”“术语前后不一致”
@@ -85,7 +85,7 @@ allowed-tools: Read, Glob, Grep, Bash(uv *)
 
 - 自动推断模块，不默认追问“你想用哪个模块”。多目标请求按固定顺序串行执行：`template` -> `compile` -> `format` -> `structure` / `consistency` -> `bibliography` / `references` -> `logic` / `literature` -> `experiment` / `title` / `expression` / `deai` / `claim-forward` / `polish` / `tables` / `abstract` / `conclusion`。
 - 多轮润色按“论证/逻辑 -> 句子结构 -> 词汇/排版”由粗到细，顺序不可颠倒（详见 `references/writing/writing-philosophy-zh.md`）。
-- “润色这段/这一节/把第 X 章语言润色一下”走 `polish`；整章或全文先 `--plan`，逐单元改写并 `--verify`。只要求检查或审校时仅诊断。保留原有标题、事实及结论强度，邻域只读；详见 `references/writing/unit-polish-zh.md`。
+- “学位论文润色/润色这一节/把第 X 章语言润色一下”走 `polish`；整章或全文先 `--plan`，逐单元改写并 `--verify`。只要求检查或审校时仅诊断。保留原有标题、事实及结论强度，邻域只读；详见 `references/writing/unit-polish-zh.md`。
 - 常见歧义速判：交叉引用/编号断档或题注缺失走 `references`（条目本身走 `bibliography`）；表格题注位置和三线表结构走 `tables`；续图、子题注、长表留白、图像有效 ppi 或编译页图表版式走 `format`，并按需读取 caption/table/compile 指南；公式断行走 `format`（`\label`/`\eqref` 问题走 `references`，标题后直入公式走 `logic`）；标题架构串行 `structure` -> `title --headings`；章引言段式（一段还是两段）走 `logic --chapter-intro-style` 并读 thesis-writing-guide 段式选型，章引言/分章型小结/主线闭合走 `logic`；各级段落职责/结构重复走 `logic --paragraph-roles`（读 paragraph-roles-zh）；工程应用/系统实现章按正文走 `logic` 并读取工程章指南，不能凭章号运行 `--per-chapter`；文献主题综合与代表归因走 `literature`；摘要多组件关系走 `abstract`；结果分析深度及展示/统计口径走 `experiment --results-analysis`（论断强度语义复核读 over-claim-guard，AI 痕迹走 `deai`）；结论章内容/展望走 `conclusion`（结论格式——`\cite`/字数/模糊措辞——走 `spec-check`）；规范终检走 `spec-check`；盲审匿名走 `blind-review`；口语化/绝对化词汇/搭配不当/标点混用/冒号或分号堆叠/数值单位写法/单句过长走 `expression`（冒号/分号句间逻辑只由 `[LLM]` 按 academic-style-zh §5.4 判断；段落论证走 `logic`，AI 痕迹与句长均匀度走 `deai`，人称走 `abstract`，论断强度走 over-claim-guard）。完整判据与各模块专用旗标见 `references/modules/routing-rules.md`。
 - 主张后置/自我削弱（先说本文不做什么、遗憾的是、仍明显落后于、hedge 堆叠、结论末段负面收尾）走 `claim-forward`：只调顺序与搭配，绝不删除限制或不利对比；加强措辞只抬到 `references/writing/over-claim-guard.md` 证据阶梯已支撑的一级。摘要痛点词归 `abstract`，`不是 X 而是 Y` 壳归 `deai`。
 - 项目术语治理、缩写体例和程度词只在显式开关下运行：`check_consistency.py --governance --custom-terms FILE` 读取同一 JSON 的 banned/locked/exempt，不改旧同义组路径；`--abbreviation-style` 与治理开关独立；`check_style_zh.py --degree-wording` 默认关闭。这三项只给 `[Script]`、Info/P3、`Meaning-Check: NEEDS-LLM` 的局部候选，不输出整句替换；不传开关时原输出不变。

@@ -1,6 +1,6 @@
 ---
 name: latex-defense-zh
-description: Chinese thesis defense deck builder for existing XeLaTeX PhD or master thesis repositories. Extracts chapters, figures, equations, tables and publications read-only, plans pages by talk length, renders a Beamer pre-defense or defense deck with speaker notes, and runs a fidelity quality gate plus page previews. Not for .pptx, journal talks, or English defenses.
+description: "Chinese thesis defense deck builder for existing XeLaTeX PhD or master thesis repositories. 中文触发：用 LaTeX/Beamer 做答辩 PPT、预答辩/正式答辩幻灯片、把学位论文 tex 仓库做成答辩稿、答辩讲稿与提问准备、检查答辩稿数字/图表是否来自论文。Extracts chapters, figures, equations, tables and publications read-only, plans pages by talk length, renders a Beamer pre-defense or defense deck with speaker notes, and runs a fidelity quality gate plus page previews. Not for .pptx, journal talks, or English defenses; 改论文正文用 latex-thesis-zh，审稿用 paper-audit。"
 when_to_use: >-
   触发于“用 LaTeX/Beamer 做答辩 PPT”“预答辩 slides”“博士/硕士学位论文答辩稿”“把论文 tex 仓库做成答辩幻灯片”
   “答辩讲稿”“答辩提问准备”“答辩稿过密/溢出/页数超时”“检查答辩稿里的数字和图是否来自论文”等中文学位论文答辩请求；

@@ -9,18 +9,22 @@
  *
  *     GET /dsh-quota/snapshot[?force=1]  ->  { generatedAt, providers: [...] }
  *
- * Three sources, each measured with its own credential and its own failure:
+ * Four sources, each measured with its own credential (or CLI login) and its own failure:
  *   - DeepSeek  GET https://api.deepseek.com/user/balance       (prepaid balance, no expiry)
  *   - OpenCode  GET https://opencode.ai/zen/go/v1/usage         (Go subscription: rolling / weekly / monthly)
  *   - Codex     GET https://chatgpt.com/backend-api/wham/usage  (ChatGPT plan: 5h + weekly windows)
+ *   - agy       `agy usage --json`                              (Antigravity CLI: per-group weekly + 5h remaining)
  *
  * Design rules this file keeps:
- *   1. One source failing never hides the other two.
+ *   1. One source failing never hides the other three; a previously good value
+ *      is kept and marked `stale` instead of blanking the card.
  *   2. Credentials are resolved on every request and never cached, logged, or
- *      returned; the JSON projection lists fixed fields only.
+ *      returned; the JSON projection lists fixed fields only. The agy CLI owns
+ *      its login; this file never reads Google tokens and never returns stderr.
  *   3. A short-lived cache keeps a 60-second panel beat from re-hitting the
- *      upstreams; failures expire fast, rate limits back off long.
- *   4. The route answers loopback-origin GET/HEAD only and is never cached.
+ *      upstreams; failures expire fast, rate limits back off long, and agy
+ *      (a CLI spawn that refreshes quota state and can take ~10–20 s) caches for 5 minutes.
+ *   4. The route answers loopback same-origin GET/HEAD only and is never cached.
  *
  * Transport note: Node's fetch ignores the Windows system proxy, and on this
  * machine chatgpt.com is only reachable through it. Each provider therefore
@@ -45,6 +49,15 @@ const SUCCESS_TTL_MS = 120_000
 const FAILURE_TTL_MS = 10_000
 /** A 429 backs off for a while so we stop knocking on a limited key. */
 const RATE_LIMIT_TTL_MS = 300_000
+/** Per-provider overrides: agy spawns a CLI, refreshes quota state, and takes ~10–20 s. */
+const SUCCESS_TTL_BY_PROVIDER = { agy: 300_000 }
+const FAILURE_TTL_BY_PROVIDER = { agy: 60_000 }
+/** Manual refresh cannot respawn agy faster than this; the cached answer is returned instead. */
+const FORCE_MIN_GAP_BY_PROVIDER = { agy: 20_000 }
+/** A missing CLI stays missing for a while; do not try to spawn it every minute. */
+const NO_CLI_TTL_MS = 600_000
+/** agy needs room for network + possible token refresh, but must not hold the snapshot forever. */
+const AGY_TIMEOUT_MS = 45_000
 /** A direct attempt is cheap to give up on; a proxied one needs room to breathe. */
 const DIRECT_TIMEOUT_MS = 6_000
 /** Measured on this machine: a chatgpt.com GET through the local proxy takes ~9 s. */
@@ -69,7 +82,7 @@ const KEY_REFS = {
 }
 
 /** Fixed render order; also the order the client draws the cards in. */
-const PROVIDER_ORDER = ['deepseek', 'opencode', 'codex']
+const PROVIDER_ORDER = ['deepseek', 'opencode', 'codex', 'agy']
 
 /** Hostnames a browser on this machine may legitimately use. */
 const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
@@ -77,12 +90,17 @@ const LOOPBACK_HOSTNAMES = new Set(['127.0.0.1', 'localhost', '[::1]', '::1'])
 /** Reading cache and in-flight dedupe, both keyed by provider id. */
 const cache = new Map()
 const inFlight = new Map()
+/** Last successful payload per provider, served marked `stale` when a refresh fails. */
+const lastGood = new Map()
 
 /** Providers proven to need the proxy on this machine. */
 const proxyPreferred = new Set()
 
 /** Last discovered proxy: `{ at, value }` where value is null or `{host, port}`. */
 let proxyCache = null
+
+/** The agy executable that last worked; `null` re-probes the candidate list. */
+let agyBinary = null
 
 /** One provider failure in the shape the client renders. */
 function failure(id, code, message, hint) {
@@ -556,10 +574,153 @@ async function fetchCodex() {
   }
 }
 
+/* --------------------------------------------------------------------- agy */
+
+/** Candidate agy executables: explicit override, the installer's default path, then PATH. */
+function agyCandidates() {
+  const list = []
+  if (typeof process.env.DSH_QUOTA_AGY_BIN === 'string' && process.env.DSH_QUOTA_AGY_BIN.trim() !== '') {
+    list.push(process.env.DSH_QUOTA_AGY_BIN.trim())
+  }
+  if (process.platform === 'win32' && typeof process.env.LOCALAPPDATA === 'string') {
+    list.push(join(process.env.LOCALAPPDATA, 'agy', 'bin', 'agy.exe'))
+  }
+  list.push('agy')
+  return list
+}
+
+/** Run `agy usage --json` without a shell; resolves with stdout only. */
+function execAgy(binary) {
+  return new Promise((resolve, reject) => {
+    execFile(
+      binary,
+      ['usage', '--json'],
+      { windowsHide: true, timeout: AGY_TIMEOUT_MS, maxBuffer: 2 * 1024 * 1024, encoding: 'utf8' },
+      (error, stdout) => {
+        if (error !== null && error !== undefined) {
+          reject(error)
+          return
+        }
+        resolve(typeof stdout === 'string' ? stdout : String(stdout ?? ''))
+      },
+    )
+  })
+}
+
+/** Classify one execFile failure without carrying any stderr text. */
+function classifyAgyError(error) {
+  const code = error !== null && typeof error === 'object' ? error.code : undefined
+  if (code === 'ENOENT') return { kind: 'ENOENT' }
+  if (error !== null && typeof error === 'object' && (error.killed === true || typeof error.signal === 'string')) {
+    return { kind: 'TIMEOUT' }
+  }
+  if (code === 'ETIMEDOUT') return { kind: 'TIMEOUT' }
+  return { kind: 'EXIT', code: typeof code === 'number' ? code : null }
+}
+
+/** One agy failure with a static hint; never includes stderr or account data. */
+function agyFailure(code, message, hint) {
+  return failure('agy', code, message, hint)
+}
+
+/**
+ * Map one `agy usage --json` payload into the snapshot shape.
+ * Pure: callers pass the stdout text, so tests can feed fixtures.
+ * Returns a provider object (never throws).
+ */
+function mapAgyOutput(stdout) {
+  let parsed
+  try {
+    parsed = JSON.parse(String(stdout ?? '').trim())
+  } catch {
+    return agyFailure('BAD_OUTPUT', 'agy usage 的输出不是有效 JSON。', '确认 Antigravity CLI 版本（需 v1.5.22+ 支持 agy usage --json）。')
+  }
+  if (parsed === null || typeof parsed !== 'object' || Array.isArray(parsed)) {
+    return agyFailure('BAD_OUTPUT', 'agy usage 的输出结构不符合预期。', '确认 Antigravity CLI 版本（需 v1.5.22+ 支持 agy usage --json）。')
+  }
+  const status = typeof parsed.status === 'string' ? parsed.status : '未知'
+  if (parsed.status !== 'SUCCESS') {
+    return agyFailure('AGY_STATUS', `agy usage 未成功（status=${status.slice(0, 40)}）。`, '在终端执行 agy usage --json 检查登录状态与 CLI 版本（需 v1.5.22+）。')
+  }
+  const command = parsed.command !== null && typeof parsed.command === 'object' ? parsed.command : null
+  const data = command !== null && command.data !== null && typeof command.data === 'object' ? command.data : null
+  if (data === null || !Array.isArray(data.groups)) {
+    return agyFailure('BAD_OUTPUT', 'agy usage 的 JSON 缺少 command.data.groups。', '确认 Antigravity CLI 版本（需 v1.5.22+ 支持 agy usage --json）。')
+  }
+
+  const groups = []
+  for (const group of data.groups) {
+    if (group === null || typeof group !== 'object') continue
+    const windows = []
+    for (const bucket of Array.isArray(group.buckets) ? group.buckets : []) {
+      if (bucket === null || typeof bucket !== 'object') continue
+      const kind = bucket.window === 'weekly' ? 'weekly' : bucket.window === '5h' ? '5h' : null
+      if (kind === null) continue
+      // Only a real number counts: Number(null) and Number('') are 0, which
+      // would silently turn a missing fraction into "100% used".
+      const rawFraction = bucket.remaining_fraction
+      const fraction = typeof rawFraction === 'number' ? rawFraction : Number.NaN
+      const remaining = Number.isFinite(fraction) ? Math.min(1, Math.max(0, fraction)) : null
+      const percent = remaining === null ? null : Math.min(100, Math.max(0, Math.round((1 - remaining) * 100)))
+      const at = typeof bucket.reset_time === 'string' && bucket.reset_time !== '' ? Date.parse(bucket.reset_time) : Number.NaN
+      windows.push({
+        key: typeof bucket.id === 'string' && bucket.id !== '' ? bucket.id : kind,
+        kind,
+        label: kind === 'weekly' ? '每周' : '5 小时',
+        percent,
+        resetsAt: Number.isFinite(at) ? at : null,
+      })
+    }
+    if (windows.length === 0) continue
+    const weekly = windows.find(window => window.kind === 'weekly')
+    groups.push({
+      name: typeof group.name === 'string' && group.name !== '' ? group.name : 'Antigravity',
+      windows,
+      weeklyResetsAt: weekly === undefined ? null : weekly.resetsAt,
+    })
+  }
+  if (groups.length === 0) {
+    return agyFailure('BAD_OUTPUT', 'agy usage 没有返回任何已知的额度窗口。', '确认 Antigravity CLI 版本与订阅状态。')
+  }
+  return { id: 'agy', ok: true, groups }
+}
+
+/**
+ * Antigravity CLI: per-model-group weekly / 5-hour remaining quota, read through
+ * the official `agy usage --json` subcommand (v1.5.22+). No token is read or
+ * passed around here; the CLI owns its own login.
+ */
+async function fetchAgy() {
+  const candidates = agyBinary === null ? agyCandidates() : [agyBinary]
+  for (const candidate of candidates) {
+    try {
+      const stdout = await execAgy(candidate)
+      agyBinary = candidate
+      return mapAgyOutput(stdout)
+    } catch (error) {
+      const info = classifyAgyError(error)
+      if (info.kind === 'ENOENT') {
+        if (agyBinary !== null) agyBinary = null
+        continue
+      }
+      if (info.kind === 'TIMEOUT') {
+        return agyFailure('AGY_TIMEOUT', `agy usage 超过 ${AGY_TIMEOUT_MS / 1000} 秒没有返回。`, '稍后重试；若持续超时，先在终端执行 agy usage 看是否卡在登录或网络。')
+      }
+      return agyFailure(
+        'AGY_EXIT',
+        info.code === null ? 'agy usage 执行失败。' : `agy usage 执行失败（退出码 ${info.code}）。`,
+        '在终端执行 agy usage --json 检查登录状态与 CLI 版本（需 v1.5.22+）。',
+      )
+    }
+  }
+  return agyFailure('NO_CLI', '没有找到 agy 命令。', '安装 Antigravity CLI（v1.5.22+）并确认 agy 在 PATH 中，或设置环境变量 DSH_QUOTA_AGY_BIN 指向 agy.exe。')
+}
+
 const FETCHERS = {
   deepseek: fetchDeepSeek,
   opencode: fetchOpenCode,
   codex: fetchCodex,
+  agy: fetchAgy,
 }
 
 /** Load one provider through the cache and the in-flight dedupe. */
@@ -567,6 +728,9 @@ async function loadProvider(id, ctx, force) {
   const now = Date.now()
   const hit = cache.get(id)
   if (!force && hit !== undefined && now < hit.at + hit.ttl) return hit.payload
+  // A manual refresh still cannot respawn a slow CLI faster than its floor.
+  const forceFloor = FORCE_MIN_GAP_BY_PROVIDER[id] ?? 0
+  if (force && hit !== undefined && now - hit.at < forceFloor) return hit.payload
 
   const running = inFlight.get(id)
   if (running !== undefined) return running
@@ -578,11 +742,31 @@ async function loadProvider(id, ctx, force) {
     } catch (error) {
       payload = failure(id, 'NETWORK', transportMessage(error), '检查网络与代理设置。')
     }
-    const ttl = payload.ok === true
-      ? SUCCESS_TTL_MS
-      : payload.code === 'RATE_LIMITED'
+
+    if (payload.ok === true) {
+      payload = { ...payload, fetchedAt: Date.now() }
+      lastGood.set(id, payload)
+    } else {
+      // Keep showing the last good numbers rather than blanking the card, but
+      // mark them stale and retry on the failure cadence (not the success one).
+      const good = lastGood.get(id)
+      if (good === undefined) {
+        payload = { ...payload, fetchedAt: Date.now() }
+      } else {
+        payload = { ...good, stale: true, staleReason: payload.error ?? '读取失败' }
+      }
+    }
+
+    const ttl = payload.ok !== true
+      ? payload.code === 'RATE_LIMITED'
         ? RATE_LIMIT_TTL_MS
-        : FAILURE_TTL_MS
+        : payload.code === 'NO_CLI'
+          ? NO_CLI_TTL_MS
+          : (FAILURE_TTL_BY_PROVIDER[id] ?? FAILURE_TTL_MS)
+      : payload.stale === true
+        ? (FAILURE_TTL_BY_PROVIDER[id] ?? FAILURE_TTL_MS)
+        : (SUCCESS_TTL_BY_PROVIDER[id] ?? SUCCESS_TTL_MS)
+
     cache.set(id, { at: Date.now(), ttl, payload })
     return payload
   })()
@@ -601,7 +785,13 @@ async function snapshot(ctx, force) {
   return { generatedAt: Date.now(), providers }
 }
 
-/** Whether this request comes from a page on this machine. */
+/**
+ * Whether this request may read the snapshot: a loopback Host, an absent or
+ * exact same-authority http(s) Origin, and a non-cross-site Fetch-Metadata
+ * marker. `Origin: null` (opaque) and other schemes are refused, matching DSH
+ * core's own api-request-trust rule. The route is for the default local
+ * deployment only; it is not a remote-access surface.
+ */
 function isLoopbackRequest(req) {
   const host = String(req.headers.host ?? '')
   const hostname = host.startsWith('[')
@@ -610,11 +800,15 @@ function isLoopbackRequest(req) {
   if (!LOOPBACK_HOSTNAMES.has(hostname)) return false
 
   const origin = req.headers.origin
-  if (typeof origin === 'string' && origin !== '' && origin !== 'null') {
+  if (origin !== undefined) {
+    if (typeof origin !== 'string' || origin === '' || origin === 'null') return false
     try {
       const parsed = new URL(origin)
+      if (parsed.protocol !== 'http:' && parsed.protocol !== 'https:') return false
       const originHost = parsed.hostname.toLowerCase()
       if (!LOOPBACK_HOSTNAMES.has(originHost) && !LOOPBACK_HOSTNAMES.has(`[${originHost}]`)) return false
+      // Exact same-origin: the page's origin must name this very Host (host + port).
+      if (parsed.host.toLowerCase() !== host.toLowerCase()) return false
     } catch {
       return false
     }
@@ -675,7 +869,7 @@ export const inject = ['webServer']
  * the proxy discovery without a running Harness. Not part of the plugin contract:
  * nothing outside this package should import them.
  */
-export const internals = { requestJson, resolveProxy, parseHttpResponse, snapshot }
+export const internals = { requestJson, resolveProxy, parseHttpResponse, snapshot, mapAgyOutput, classifyAgyError, fetchAgy, isLoopbackRequest }
 
 /**
  * Serve the snapshot route for this plugin's lifetime.
@@ -684,13 +878,18 @@ export const internals = { requestJson, resolveProxy, parseHttpResponse, snapsho
 export function apply(ctx) {
   const handler = createHandler(ctx)
   ctx.effect(() => {
-    const dispose = ctx.webServer.register({ kind: 'exact', path: ROUTE_PATH, handler })
+    // DSH 0.3+ WebServer routes default to `required` (a signed-in browser
+    // cookie); this route is a read-only quota projection and keeps its own
+    // loopback + exact same-origin gate, so it opts out of the cookie gate.
+    const dispose = ctx.webServer.register({ kind: 'exact', path: ROUTE_PATH, handler, auth: 'anonymous' })
     return () => {
       dispose()
       cache.clear()
       inFlight.clear()
+      lastGood.clear()
       proxyCache = null
       proxyPreferred.clear()
+      agyBinary = null
     }
   }, 'quota-sidebar: snapshot route')
 }

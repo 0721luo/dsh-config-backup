@@ -1,6 +1,6 @@
 ---
 name: typst-paper
-description: Typst paper assistant for existing .typ manuscripts in English or Chinese. Use for compile/export diagnosis, venue formatting, BibTeX/Hayagriva checks, grammar, logic, abstract/title, tables, pseudocode, related work, research-gap framing, adaptation, de-AI polish, translation, and submission readiness; use LaTeX skills for .tex.
+description: "Typst paper assistant for existing .typ manuscripts in English or Chinese. 中文触发：Typst 论文编译/导出修复、投稿排版、参考文献/BibTeX/Hayagriva 检查、摘要/标题/相关工作改写、表格/伪代码、去 AI 味、中译英、换投与投稿检查。Use for compile/export diagnosis, venue formatting, BibTeX/Hayagriva checks, grammar, logic, abstract/title, tables, pseudocode, related work, research-gap framing, adaptation, de-AI polish, translation, and submission readiness; use LaTeX skills for .tex."
 when_to_use: >-
   Trigger on Typst/Hayagriva prompts like "fix main.typ", "typst compile error", "export PDF",
   "check bibliography.yml", "format for IEEE/ACM", "rewrite related work", "research gap",

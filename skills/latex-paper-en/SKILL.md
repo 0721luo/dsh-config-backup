@@ -1,6 +1,6 @@
 ---
 name: latex-paper-en
-description: English LaTeX assistant for existing .tex journal or conference papers. Use for compile repair, venue formatting, bibliography/citation checks, section writing, logic, related work, tables, pseudocode, de-AI polish, claim-forward (self-weakening) fixes, translation, adaptation, and submission readiness; use latex-thesis-zh for Chinese theses and paper-audit for critique.
+description: "English LaTeX assistant for existing .tex journal or conference papers. 中文触发：英文 .tex 论文编译修复、投稿格式调整、参考文献检查、章节/相关工作改写、三线表/伪代码、去 AI 味、主张前置、中译英/改写换投、投稿准备。Use for compile repair, venue formatting, bibliography/citation checks, section writing, logic, related work, tables, pseudocode, de-AI polish, claim-forward (self-weakening) fixes, translation, adaptation, and submission readiness; use latex-thesis-zh for Chinese theses and paper-audit for critique."
 when_to_use: >-
   Trigger on prompts like "fix my LaTeX", "proofread my IEEE paper", "rewrite related work",
   "find the research gap", "format citations", "make a three-line table", "write pseudocode",

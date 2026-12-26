@@ -134,8 +134,6 @@ async function main() {
     ['dsh-post-task-tests', path.join('D:', 'ds_work', 'dsh-post-task-tests')],
     ['dsh-model-sidebar', path.join('D:', 'ds_work', 'dsh-model-sidebar')],
     ['dsh-archive-toggle', path.join('D:', 'ds_work', 'dsh-archive-toggle')],
-    ['ashare-mode', path.join('D:', 'ds_work', 'ashare-mode')],
-    ['mcu-mode', path.join('D:', 'ds_byside', 'mcu-mode')],
     ['qq-plugin-message', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-message')],
     ['qq-plugin-files', path.join('D:', 'ds_work', 'dsh-qq', 'plugin-files')],
     // 2026-11-29 补：profile 启用了但原清单漏掉的本地插件

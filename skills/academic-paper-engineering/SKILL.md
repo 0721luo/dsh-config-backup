@@ -1,6 +1,6 @@
 ---
 name: academic-paper-engineering
-description: 将 DOCX/PDF/Markdown/LaTeX 论文转化为完整可编译的 LaTeX 工程，支持中英学术翻译（可选）、8种期刊模板适配与迁移、自定义模板上传、图表公式参考文献处理、自动编译与12项质量审查。当用户需要论文排版、格式转换、模板迁移、学术翻译、图表公式提取或参考文献管理时调用。
+description: 将 DOCX/PDF/Markdown/LaTeX 论文转换为或迁移到完整可编译的 LaTeX 工程，支持期刊模板适配、可选中英翻译、图表公式与参考文献处理、编译和结构检查。仅用于需要构建或迁移 LaTeX 工程的排版任务；已有论文的润色/去 AI 味用 latex-thesis-zh 或 latex-paper-en，审稿用 paper-audit，答辩用 latex-defense-zh，单纯文献检索用 bib-search-citation。
 ---
 
 # 科研论文智能排版与工程化 Skill
@@ -561,31 +561,6 @@ JSON 模式定义位于 `references/schemas/` 目录：
 
 ---
 
-## 25. 示例索引
+## 25. 示例与测试边界（2026-12-22 核对）
 
-示例文件位于 `examples/` 目录：
-
-- `examples/latex_only/` - 仅 LaTeX 排版示例（含输入文件）
-- `examples/translation_only/` - 仅翻译示例（含中文输入）
-- `examples/translation_latex/` - 翻译 + LaTeX 排版示例（含中文输入）
-- `examples/template_migration/` - 模板迁移示例
-- `examples/complex_paper/` - 复杂论文完整处理示例
-
----
-
-## 26. 测试索引
-
-测试文件位于 `tests/` 目录：
-
-- `tests/test_parsers/test_markdown_parser.py` - Markdown 解析器测试
-- `tests/test_translation/test_translator.py` - 翻译处理器测试
-- `tests/test_figures/test_figure_manager.py` - 图片管理器测试
-- `tests/test_tables/test_table_manager.py` - 表格管理器测试
-- `tests/test_references/test_reference_manager.py` - 参考文献管理器测试
-- `tests/test_latex/test_renderer.py` - LaTeX 渲染器测试
-- `tests/test_end_to_end/test_workflow.py` - 端到端工作流测试
-
-运行测试：
-```bash
-cd tests && python -m pytest -v
-```
+本技能包当前**未附带** `examples/` 与 `tests/` 目录，也没有可执行的 `pytest` 套件；旧版索引中的示例与测试路径不存在，不得引用或声称已运行这些脚本。需要验证时，直接用本技能已附带的 `scripts/`、`src/` 对真实输入执行语法/编译检查，并在交付说明中列出实际执行的命令、退出码与未验证项。

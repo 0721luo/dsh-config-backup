@@ -1,0 +1,3 @@
+- insert:
+    - id: gpt-review-bundle
+      name: '@local/dsh-gpt-review'

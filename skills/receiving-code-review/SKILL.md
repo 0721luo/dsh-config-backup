@@ -1,213 +1,63 @@
 ---
 name: receiving-code-review
-description: "Use when receiving code review feedback before implementing suggestions, especially when feedback is unclear, risky, disputed, or technically questionable."
+description: "收到代码审查反馈、准备采纳建议或回复评审意见前使用，尤其是意见不清晰、彼此冲突、技术上可疑或涉及对外回复时。强调先核实再修改；外部 PR/评审平台回复须获用户明确授权。"
 ---
 
-# Code Review Reception
+# 接收代码审查反馈
 
-## Overview
+## 总则
 
-Code review requires technical evaluation, not emotional performance.
+审查反馈需要技术核实，不是情绪表演。**先验证，再实现；不确定先问；技术正确性优先于客套。** 审查者是子代理、用户、同事还是外部平台评审并不改变这一点；对外发布/回复另有授权边界。
 
-**Core principle:** Verify before implementing. Ask before assuming. Technical correctness over social comfort.
+## 处理顺序
 
-## The Response Pattern
+1. 完整读完反馈，不急着表态。
+2. 用自己的话复述要求；不清楚的条目先问清。
+3. 对照当前仓库代码、测试、版本和用户约束核实是否成立。
+4. 判断建议是否适用于**这个仓库、当前用户目标与现有约束**。
+5. 给出技术性确认或有证据的反对意见；收到新证据后可直接修正。
+6. 一次处理一类改动，改后立即测试；确认无回归。
 
-```
-WHEN receiving code review feedback:
+禁止空洞的“你完全正确”“好建议”等表演性回应；可以直接给核实结果、证据和改动。没验证前不要说“这就改完”。
 
-1. READ: Complete feedback without reacting
-2. UNDERSTAND: Restate requirement in own words (or ask)
-3. VERIFY: Check against codebase reality
-4. EVALUATE: Technically sound for THIS codebase?
-5. RESPOND: Technical acknowledgment or reasoned pushback
-6. IMPLEMENT: One item at a time, test each
-```
+## 不清晰的反馈
 
-## Forbidden Responses
+任一条目不清楚时，先不要部分实现：条目之间可能有关联，部分理解容易做错。例如对方说“修 1–6”，你只懂 1、2、3、6，应先说清 4、5 的疑问，再开始实现；不要先做懂的、把疑问拖到后面。
 
-**NEVER:**
-- "You're absolutely right!" (explicit CLAUDE.md violation)
-- "Great point!" / "Excellent feedback!" (performative)
-- "Let me implement that now" (before verification)
+## 来源与授权
 
-**INSTEAD:**
-- Restate the technical requirement
-- Ask clarifying questions
-- Push back with technical reasoning if wrong
-- Just start working (actions > words)
+- **用户直接反馈**：理解后执行；范围不清仍要问。不要把用户的反馈当作可以跳过必要的安全/权限/成本确认。
+- **独立审查者/子代理反馈**：审查意见是假设，逐条用源码、测试、日志核实；采纳、部分采纳、拒绝都写证据。安全/权限/凭据类 P0 先按最坏情况处置或做受控实验证伪。
+- **外部 PR、Issue、代码托管平台评审**：先核实技术内容，再决定是否回复；**任何对外发帖、回复评审、推送、关闭/重开 PR、修改他人分支、@ 他人或改动外部状态，必须获得用户明确授权**。只读查看反馈或本地修改代码不等于授权对外回复。不得以“我在处理评审”为由自动向外部平台发消息。
 
-## Handling Unclear Feedback
+## 何时反对
 
-```
-IF any item is unclear:
-  STOP - do not implement anything yet
-  ASK for clarification on unclear items
+建议可能破坏现有功能、审查者不了解完整上下文、违反 YAGNI（无实际使用）、不适合当前技术栈、因兼容/历史原因必须保留、或与用户已确认的架构决策冲突时，用技术证据反对并给替代方案；不以防御性语气争论。无法验证时直接说明缺什么、需要谁确认，不硬着头皮通过。
 
-WHY: Items may be related. Partial understanding = wrong implementation.
-```
+## 处理多个条目的顺序
 
-**Example:**
-```
-your human partner: "Fix 1-6"
-You understand 1,2,3,6. Unclear on 4,5.
+1. 先澄清所有不清楚项；
+2. 阻断类（崩溃、安全、数据损坏）优先；
+3. 简单修正（拼写、导入）其次；
+4. 复杂重构/逻辑最后；
+5. 每步测试，最后复跑相关回归；结果（通过/失败/未跑）写日志与交付说明。
 
-❌ WRONG: Implement 1,2,3,6 now, ask about 4,5 later
-✅ RIGHT: "I understand items 1,2,3,6. Need clarification on 4 and 5 before proceeding."
-```
+## 常见错误
 
-## Source-Specific Handling
+| 错误 | 正确做法 |
+|---|---|
+| 表演式赞同 | 说清技术结论或直接给改动与证据 |
+| 未核实就批量实现 | 先读代码、测试与约束 |
+| 一次改一堆不测试 | 分项小步改、逐步测 |
+| 把审查者当权威 | 以证据裁决 |
+| 对不可避免的反对避而不谈 | 给技术理由与替代方案 |
+| 不清楚时先做一半 | 先问清全部不清楚项 |
+| 无法验证就默认通过 | 明示未验证与影响，按风险停或请用户裁决 |
+| 自动对外回复评审 | 未获用户明确授权不发送任何外部内容 |
 
-### From your human partner
-- **Trusted** - implement after understanding
-- **Still ask** if scope unclear
-- **No performative agreement**
-- **Skip to action** or technical acknowledgment
+## 收尾
 
-### From External Reviewers
-```
-BEFORE implementing:
-  1. Check: Technically correct for THIS codebase?
-  2. Check: Breaks existing functionality?
-  3. Check: Reason for current implementation?
-  4. Check: Works on all platforms/versions?
-  5. Check: Does reviewer understand full context?
-
-IF suggestion seems wrong:
-  Push back with technical reasoning
-
-IF can't easily verify:
-  Say so: "I can't verify this without [X]. Should I [investigate/ask/proceed]?"
-
-IF conflicts with your human partner's prior decisions:
-  Stop and discuss with your human partner first
-```
-
-**your human partner's rule:** "External feedback - be skeptical, but check carefully"
-
-## YAGNI Check for "Professional" Features
-
-```
-IF reviewer suggests "implementing properly":
-  grep codebase for actual usage
-
-  IF unused: "This endpoint isn't called. Remove it (YAGNI)?"
-  IF used: Then implement properly
-```
-
-**your human partner's rule:** "You and reviewer both report to me. If we don't need this feature, don't add it."
-
-## Implementation Order
-
-```
-FOR multi-item feedback:
-  1. Clarify anything unclear FIRST
-  2. Then implement in this order:
-     - Blocking issues (breaks, security)
-     - Simple fixes (typos, imports)
-     - Complex fixes (refactoring, logic)
-  3. Test each fix individually
-  4. Verify no regressions
-```
-
-## When To Push Back
-
-Push back when:
-- Suggestion breaks existing functionality
-- Reviewer lacks full context
-- Violates YAGNI (unused feature)
-- Technically incorrect for this stack
-- Legacy/compatibility reasons exist
-- Conflicts with your human partner's architectural decisions
-
-**How to push back:**
-- Use technical reasoning, not defensiveness
-- Ask specific questions
-- Reference working tests/code
-- Involve your human partner if architectural
-
-**Signal if uncomfortable pushing back out loud:** "Strange things are afoot at the Circle K"
-
-## Acknowledging Correct Feedback
-
-When feedback IS correct:
-```
-✅ "Fixed. [Brief description of what changed]"
-✅ "Good catch - [specific issue]. Fixed in [location]."
-✅ [Just fix it and show in the code]
-
-❌ "You're absolutely right!"
-❌ "Great point!"
-❌ "Thanks for catching that!"
-❌ "Thanks for [anything]"
-❌ ANY gratitude expression
-```
-
-**Why no thanks:** Actions speak. Just fix it. The code itself shows you heard the feedback.
-
-**If you catch yourself about to write "Thanks":** DELETE IT. State the fix instead.
-
-## Gracefully Correcting Your Pushback
-
-If you pushed back and were wrong:
-```
-✅ "You were right - I checked [X] and it does [Y]. Implementing now."
-✅ "Verified this and you're correct. My initial understanding was wrong because [reason]. Fixing."
-
-❌ Long apology
-❌ Defending why you pushed back
-❌ Over-explaining
-```
-
-State the correction factually and move on.
-
-## Common Mistakes
-
-| Mistake | Fix |
-|---------|-----|
-| Performative agreement | State requirement or just act |
-| Blind implementation | Verify against codebase first |
-| Batch without testing | One at a time, test each |
-| Assuming reviewer is right | Check if breaks things |
-| Avoiding pushback | Technical correctness > comfort |
-| Partial implementation | Clarify all items first |
-| Can't verify, proceed anyway | State limitation, ask for direction |
-
-## Real Examples
-
-**Performative Agreement (Bad):**
-```
-Reviewer: "Remove legacy code"
-❌ "You're absolutely right! Let me remove that..."
-```
-
-**Technical Verification (Good):**
-```
-Reviewer: "Remove legacy code"
-✅ "Checking... build target is 10.15+, this API needs 13+. Need legacy for backward compat. Current impl has wrong bundle ID - fix it or drop pre-13 support?"
-```
-
-**YAGNI (Good):**
-```
-Reviewer: "Implement proper metrics tracking with database, date filters, CSV export"
-✅ "Grepped codebase - nothing calls this endpoint. Remove it (YAGNI)? Or is there usage I'm missing?"
-```
-
-**Unclear Item (Good):**
-```
-your human partner: "Fix items 1-6"
-You understand 1,2,3,6. Unclear on 4,5.
-✅ "Understand 1,2,3,6. Need clarification on 4 and 5 before implementing."
-```
-
-## GitHub Thread Replies
-
-When replying to inline review comments on GitHub, reply in the comment thread (`gh api repos/{owner}/{repo}/pulls/{pr}/comments/{id}/replies`), not as a top-level PR comment.
-
-## The Bottom Line
-
-**External feedback = suggestions to evaluate, not orders to follow.**
-
-Verify. Question. Then implement.
-
-No performative agreement. Technical rigor always.
+- 采纳：说明改了什么、测试结果、未验证项。
+- 拒绝：引用代码/测试/约束证据，说明残留风险。
+- 发现自己判断错误：直接认错并给修正与测试，不写长篇辩解。
+- 输出语言面向用户用简体中文；代码/命令/标识符除外。

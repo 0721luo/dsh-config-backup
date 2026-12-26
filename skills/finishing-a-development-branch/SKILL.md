@@ -1,129 +1,75 @@
 ---
 name: finishing-a-development-branch
-description: "Use when verified work needs integration or cleanup of an existing task-created branch/worktree, or the user explicitly requests merge, PR, or branch lifecycle handling."
+description: "当已验证的任务分支或 worktree 需要集成、清理，或用户明确要求合并、推送、创建 PR、删除分支等生命周期操作时使用。强调最新验证证据、最小权限、仅动任务所有资源；推送/PR/远端删除/强推/丢弃须用户明确授权。"
 ---
 
-# Finishing a Development Branch
+# 收尾开发分支
 
-## Overview
+## 总则
 
-Integration choice and checkout lifetime are separate. Verify first, mutate only
-task-owned resources, then prove what was removed or retained.
+**集成选择与工作区寿命是两回事。** 先验证，再只动任务拥有的资源，最后证明删了什么、保留了什么。
 
-**Core principle:** fresh evidence -> authorized integration -> ownership-aware
-cleanup -> Git/path readback.
+**核心原则**：最新证据 → 获授权集成 → 分清归属地清理 → Git/路径读回。开始时说明正在收尾哪个分支/worktree。
 
-**Announce at start:** explain which branch/worktree lifecycle is being closed.
+## 第 1 步：环境与归属核对
 
-## Step 1: Environment and Ownership Detection
+读取任务记录和仓库当前状态，记录：仓库根、`HEAD`、分支/detached、上游差异、进行中的 Git 操作；暂存/未暂存/未跟踪路径及任务拥有范围；`git worktree list --porcelain`；分支/worktree 的创建者、负责者、基线分支与清理条件。
 
-Read the task's `TaskStartSnapshot` and current repository state. Record:
+遇到冲突、非预期 detached、验证失败、清理目标脏/未跟踪或归属不明时停止。不要凭分支名 `main`/`master` 猜基线；以任务记录、仓库权威或用户明确指示为准。**保留未提交、未推送、未合并的成果；绝不自动 stash、reset、clean、pull、rebase、amend、force-push 或绕过 hooks。**
 
-- root, `HEAD`, branch/detached state, upstream divergence, and active Git ops;
-- staged/unstaged/untracked paths and the task-owned delta;
-- `git worktree list --porcelain`;
-- branch/worktree creator, task ownership, base branch, and cleanup trigger.
+若没有任务创建的分支/worktree，且用户也没要求集成：跳过本流程，报告本地提交状态和 `Task clean`/`Repository clean`，不硬造 merge/PR 仪式。
 
-Stop on conflicts, detached state, failed verification, dirty/untracked state in
-a cleanup target, or unknown ownership. Do not infer the base from the names
-`main` or `master`; use task records, repository authority, or explicit user
-direction. Never auto-stash, reset, clean, pull, rebase, amend, force-push, or
-bypass hooks.
+## 第 2 步：最新验证
 
-If no task-created branch/worktree exists and integration was not requested,
-skip this workflow: report the local task commit plus `Task clean` and
-`Repository clean`; do not invent merge/PR ceremony.
+运行能证明任务完成的最小现行测试集。失败则保留全部工作回到诊断，不把分支说成可交付。异步测试必须等到最终结果。
 
-## Step 2: Fresh Verification
+## 第 3 步：选择获授权的结局
 
-Run the smallest current-authority test set that proves the completed task. If
-it fails, preserve all work and return to diagnosis. Do not present the branch
-as ready.
+分支确实需要处置时，只列适用选项：
 
-## Step 3: Choose the Authorized Outcome
+1. 本地合入记录中的基线分支；
+2. 推送并创建/更新 PR；
+3. 保留分支待以后集成；
+4. 丢弃确切属于本任务的分支/worktree。
 
-When a task branch actually needs disposition, present only applicable choices:
+**推送、创建/更新 PR、评论或关闭 PR、远端删除、发布、force 操作需用户明确授权。** 丢弃需要用户重新、精确地确认分支名、worktree 路径和将丢失的提交/改动；泛泛的“可以”不算精确确认。不要在未授权时自行选择丢弃或对外发布。
 
-1. merge into the recorded base locally;
-2. push and create/update a PR;
-3. keep the branch for later integration;
-4. discard the exact task-owned branch/worktree.
+## 第 4 步：按选择执行
 
-Push, PR, remote deletion, release, and force operations require explicit user
-authorization. Discard requires a fresh, exact typed confirmation naming branch,
-worktree path, and commits/delta to lose. Generic agreement is insufficient.
+- **本地合并**：确认目标检出安全 → 切到记录的基线 → 不使用隐式 pull 的合并 → 在合并结果上重跑验证；合并或验证失败则保留两边历史并停止。
+- **推送或 PR**：只推送获授权的任务分支；PR 摘要带最新测试证据。创建 PR 不等于合并，也不强制保留临时 worktree；外部回复/评论只在明确授权范围内进行。
+- **保留分支**：保留分支；默认可移除干净且任务专属的临时 worktree，只有明确需要持续并行的检出才保留并说明理由。
+- **丢弃**：精确确认后，只移除命名的干净任务专属 worktree，再删命名分支；实际对象与确认不符就停下重新确认。
 
-## Step 4: Execute Without Hidden Mutation
+## 第 5 步：删除分支前的集成证据
 
-### Local merge
+按合并策略验证：
 
-Verify the target checkout is safe, switch to the recorded base, merge without an implicit pull,
-and rerun verification on the merged result. If integration
-or verification fails, preserve both histories and stop.
+- merge/fast-forward：证明任务 tip 是记录基线的祖先；
+- squash/rebase：用最新 PR 合并元数据 + 适合策略的补丁等价性（rebase 用 `git cherry`；squash 用稳定 patch-id 或有界改动路径/树比较），不能只测祖先；
+- 未合并/PR 未合：除非已精确确认丢弃，否则保留分支。
 
-### Push or PR
+不要因 PR 打开或存在同名提交就删分支。
 
-Push only the authorized task branch and create/update the PR with summary and
-fresh test evidence. PR creation does not itself prove merge and does not
-require the temporary worktree to remain.
+## 第 6 步：按依赖顺序清理
 
-### Keep branch
+对干净的任务专属资源：
 
-Retain the branch. Remove a clean task-created temporary worktree by default;
-retain it only for an explicit ongoing-checkout need and report why.
+1. 切到另一个安全注册的检出，绝不删除当前工作目录；
+2. 先用 `git worktree remove <exact-path>` 移除/注销 worktree；
+3. 读回 `git worktree list --porcelain`；
+4. 验证准确路径已不存在；
+5. 仅在确认已合并或用户精确确认后才删除分支；
+6. 读回分支引用、`HEAD` 与仓库状态。
 
-### Discard
+禁止例行 `--force`、全局 `git worktree prune`、通配符删除或清理归属记录之外的资源。Windows 上可能已注销 worktree 但目录仍被锁：重新核对注册与准确解析路径；仅当确认是干净的任务专属残留才移除，否则保留并报告锁/路径，绝不扩大删除范围。
 
-After exact confirmation, remove only the named clean task-owned worktree, then
-the named branch. If either differs from the confirmation, stop and ask again.
+## 最终 Git 收据
 
-## Step 5: Prove Integration Before Branch Deletion
+报告：当前分支与提交 SHA/标题（或没有提交的原因）；分别给 `Task clean: yes|no` 与 `Repository clean: yes|no`；创建/移除/保留了哪些分支与 worktree、证据或原因；集成证据与仍需用户做的操作。
 
-Use evidence matching the merge strategy:
+`Task clean` 指无未提交的任务改动；`Repository clean` 指没有暂存、未暂存或未跟踪的仓库状态。这只是本地 Git 收据，不是超出已读回证据的权威完成/合并真相。
 
-- merge/fast-forward: prove the task tip is an ancestor of the recorded base;
-- squash/rebase: use fresh PR merge metadata plus strategy-appropriate patch
-  equivalence (`git cherry` for rebased commits; stable patch-id or bounded
-  changed-path/tree comparison for squashes), not an ancestor-only test;
-- unmerged/open PR: keep the branch unless discard was exactly confirmed.
+## 配合
 
-Never delete a branch merely because a PR was opened or a similarly named
-commit exists.
-
-## Step 6: Cleanup in Dependency Order
-
-For a clean task-owned resource:
-
-1. move to another safe registered checkout; never remove the current working directory;
-2. remove/unregister the worktree first with `git worktree remove <exact-path>`;
-3. read back `git worktree list --porcelain`;
-4. verify the exact path no longer exists;
-5. only then delete an integrated or exactly confirmed branch;
-6. read back branch refs, `HEAD`, and repository status.
-
-Do not use routine `--force`, global `git worktree prune`, wildcard deletion, or
-cleanup of resources absent from the task ownership record. On Windows, Git may
-unregister a worktree while its directory remains locked: re-check registration
-and the exact resolved path, remove only a proven task-owned clean residual when
-safe, otherwise retain it and report the lock/path. Never widen deletion scope.
-
-## Final Git Receipt
-
-Report:
-
-- current branch and commit SHA/message, or the reason no commit exists;
-- `Task clean: yes|no` and `Repository clean: yes|no` independently;
-- branch/worktree created, removed, or retained, with evidence/reason;
-- integration evidence and any remaining user action.
-
-`Task clean` means no uncommitted task-owned delta remains. `Repository clean`
-means no staged, unstaged, or untracked repository state remains.
-
-This is a local Git receipt, not authoritative completion or merge truth beyond
-the evidence read back.
-
-## Integration
-
-Called only when branch/worktree integration or explicit lifecycle handling is
-in scope. Pairs with `using-git-worktrees` and
-`verification-before-completion`.
+仅在集成或分支/worktree 生命周期在范围内时调用；与 `using-git-worktrees` 配合，完成声明仍以最新验证证据为准。授权、风险与未验证项按项目质量契约记录到任务日志；用户禁写时只在对话给审计摘要。

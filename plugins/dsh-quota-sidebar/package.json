@@ -1,9 +1,29 @@
 {
-  "name": "@local/dsh-quota-sidebar",
-  "version": "1.0.0",
+  "name": "dsh-quota-sidebar",
+  "version": "1.1.0",
   "private": true,
   "type": "module",
-  "description": "Quota tab in the right sidebar: DeepSeek balance, OpenCode Go windows, Codex limits with their reset times.",
+  "description": "Right-sidebar quota tab for DeepSeek Harness: DeepSeek API balance, OpenCode Go windows, Codex limits and Antigravity CLI (agy) windows, each with its reset or expiry time.",
+  "license": "MIT",
+  "keywords": [
+    "dsh",
+    "dsh-plugin",
+    "deepseek-harness",
+    "quota",
+    "usage",
+    "antigravity",
+    "agy",
+    "codex",
+    "opencode"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/0721luo/dsh-quota-sidebar.git"
+  },
+  "homepage": "https://github.com/0721luo/dsh-quota-sidebar#readme",
+  "bugs": {
+    "url": "https://github.com/0721luo/dsh-quota-sidebar/issues"
+  },
   "exports": {
     ".": "./index.js",
     "./client": "./client.js",
@@ -15,10 +35,21 @@
     "client.js",
     "cordis.patch.yml",
     "locale/*.json",
-    "docs",
+    "docs/preview.svg",
     "README.md",
+    "LICENSE",
     "icon.svg"
   ],
+  "scripts": {
+    "test": "node test/agy-mapping.mjs && node test/dict-parity.mjs && node test/client-render.mjs && node test/request-trust.mjs",
+    "test:live:agy": "node test/live/agy-live.mjs",
+    "test:live:transport": "node test/live/transport-smoke.mjs",
+    "test:live:render": "node test/live/headless-render.mjs"
+  },
+  "engines": {
+    "dsh": ">=0.2.2-rc.5 <0.4.0",
+    "node": ">=22"
+  },
   "dsh": {
     "bundle": {
       "patch": "./cordis.patch.yml"

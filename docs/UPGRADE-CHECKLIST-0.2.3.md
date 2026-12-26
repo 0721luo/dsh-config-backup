@@ -71,8 +71,6 @@
 
 | 插件 | 形式 | 判定 | 动作 |
 | --- | --- | --- | --- |
-| `ashare-mode`（`@local/dsh-ashare-preset`） | `dsh.profile.bundles` 中的 preset | 需验证 | 确认 preset 结构与 0.2.3 的 bundle 解析兼容 |
-| `mcu-mode`（`@local/dsh-mcu-preset`） | 同上，源在 `D:\ds_byside\mcu-mode` | 需验证 | 注意该路径不在 `D:\ds_work` 下，备份与恢复都要单独处理 |
 | `qq-plugin-message` | `cordis.patch.yml` 绝对路径 insert → `lib/index.js` | 需验证 | 确认插件入口解析未被 Cordis 4 影响 |
 | `qq-plugin-files` | 同上 | 需验证 | 同上 |
 

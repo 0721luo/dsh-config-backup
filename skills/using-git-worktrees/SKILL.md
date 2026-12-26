@@ -1,172 +1,96 @@
 ---
 name: using-git-worktrees
-description: "Use when a coding task needs a concurrent checkout, unrelated dirty state blocks safe branch switching, or the user or repository explicitly requires a worktree."
+description: "当编码任务确实需要并行检出另一分支、脏工作区阻塞安全切换，或用户/仓库明确要求 worktree 时使用。普通小改、规划、TDD 或使用子代理不自动需要 worktree。"
 ---
 
-# Using Git Worktrees
+# 使用 Git Worktree（DSH 环境）
 
-## Overview
+## 总则
 
-A worktree is an exception for simultaneously checking out another Git history,
-not a general safety badge. Prefer the current workspace and reuse an existing
-suitable worktree. A branch decision and a worktree decision are separate.
+Worktree 是为同时检出另一份 Git 历史而设的例外，不是安全徽章。优先复用当前工作区和已有合适 worktree；分支决策与 worktree 决策分开。
 
-**Core principle:** create only with necessity and ownership evidence; pair every
-created worktree with a cleanup path.
+**核心原则**：只有必要性证据与归属清楚才创建；每个新建 worktree 都绑定清理路径；不移动/丢弃用户未提交成果。
 
-**Announce at start:** explain which concrete checkout conflict requires a
-worktree.
+**开头说明**：具体是哪一处检出冲突需要 worktree。
 
-## Step 0: Environment Detection
+## 第 0 步：环境与工作区核对
 
-Before mutation, record the repository root, `HEAD`, branch/detached state,
-staged/unstaged/untracked paths, active Git operations, and:
+任何改动前记录：仓库根、`HEAD`、当前分支/detached 状态、暂存/未暂存/未跟踪路径、进行中的 Git 操作，以及：
 
-```bash
+```powershell
 git worktree list --porcelain
+git status --short --branch
 ```
 
-Classify the current host surface's task/chat-bound managed workspace semantics
-as `managed`, `non-managed`, or `unknown`. Use trusted host/session context, an
-explicit host contract, or a host-native lifecycle result; do not infer the
-classification from a product name, directory prefix, command-level `workdir`,
-missing tool, or absent metadata. `non-managed` requires positive evidence that
-the current surface lacks task-bound managed semantics. When the host exposes
-workspace fields, record the task workspace and the command's default `cwd`
-without a per-command directory override.
+若存在未解决冲突、正在进行的 merge/rebase/cherry-pick/revert/bisect，或来源不明的 detached HEAD，先停止并向用户说明。只有确认 detached HEAD 是用户/任务明确要求的检出状态时才继续。
 
-Stop on unresolved conflicts, an active merge/rebase/cherry-pick/revert/bisect,
-or an unexplained detached HEAD. A detached HEAD is acceptable only when
-trusted host binding evidence identifies it as the intended state of the
-current managed worktree; Codex-managed worktrees, for example, start detached
-by default. Preserve user state: no automatic stash, reset, clean, broad
-staging, or commit.
+先读项目权威文件（`AGENTS.md`、README、当前任务约定与现有 worktree 约定）；仓库政策可能要求/禁止隔离并指定位置，不要创建后才发现。**不要自动 stash、reset、clean、广泛 add 或提交用户的改动。**
 
-Before deciding necessity or placement, read the smallest relevant project
-`AGENTS.md`, `CLAUDE.md`, current authority, and existing worktree convention.
-Repository policy may require or forbid isolation and owns any approved
-in-repo location; do not discover that policy after creating the checkout.
+## 第 1 步：必要性判断
 
-## Step 1: Necessity Decision
+只有以下任一成立才创建一个任务专属 worktree：
 
-Create at most one task-owned worktree only when one of these is true:
+- 另一分支必须保持检出，而本任务需要并行工作；
+- 无关的脏状态阻塞了当前工作区的安全切换；
+- 用户或当前仓库权威明确要求 worktree。
 
-- another branch must remain checked out while this task proceeds;
-- unrelated dirty state prevents a safe checkout in the current workspace;
-- explicit user or current repository authority requires it.
+任务复杂、需要计划/TDD、用了子代理、或分支名是 `main`/`master` 都不是理由。同一任务的子代理共享一个工作区，不按子代理建 worktree，也不建嵌套 worktree。若不需要独立历史，不建分支。
 
-Task complexity, planning, TDD, use of subagents, or a `main`/`master` branch
-name is not sufficient. Same-task subagents share one workspace; do not create
-per-subagent or nested worktrees. If independent history is unnecessary, do not
-create a branch either.
+记录：理由、分支、准确路径、创建者/负责者、预期清理条件。负责者或清理条件不清时，创建前停止询问。
 
-Record: reason, branch, exact path, creating coordinator, and expected cleanup
-event. If the owner or cleanup condition is unknown, stop before creation.
+## 第 2 步：安全位置
 
-## Step 2: Safe Placement
+仅在已有仓库约定且目标目录已忽略（`git check-ignore`）时使用仓内位置；绝不只为容纳 worktree 去改 `.gitignore`。没有安全约定时，用仓库外、任务专属的临时目录。创建前解析并确认准确路径；不要指向家目录、整个工作区或仓库根。
 
-Use an existing repository convention only when the target directory is already
-ignored (`git check-ignore`). Never edit or commit `.gitignore` solely to host a
-worktree. If no safe in-repo convention exists, use a task-specific external
-user-level temporary directory outside the repository. Resolve and verify the
-exact path before creation; do not target a broad home, workspace, or repo root.
+## 第 3 步：创建最小检出
 
-## Step 3: Create the Minimum Checkout
+优先复用承载同一目标的现有分支；只有 Git 生命周期确实需要独立历史时才建新分支。DSH 的 shell 工具可直接运行 Git：
 
-Prefer reusing an existing branch carrying the same goal. Create a branch only
-when the approved Git lifecycle requires independent history.
-
-### Managed-host binding gate
-
-When the host surface declares task/chat-bound managed workspaces, use its
-native Worktree/Handoff lifecycle instead of shell creation. Reuse the current
-task only when trusted host evidence says it is already bound to the intended
-workspace. If the native operation creates or moves work into another task,
-continue only in that bound task.
-
-After the native lifecycle operation, or immediately when entering/reusing an
-already-bound managed workspace, and before the first task content or Git
-history write, read back one joint postcondition:
-
-- trusted task workspace;
-- default command `cwd` without a command-level directory override;
-- intended Git worktree root;
-- intended `HEAD` and branch/detached state.
-
-All four must describe the same execution environment. `git worktree list`, a
-managed-looking path, or a per-command `workdir` proves only part of that
-postcondition. If native creation/handoff is unavailable, only UI-driven, or
-cannot be verified, stop before shell worktree creation or task content/history
-writes and give the user the host-native re-entry action. Do not silently fall
-back on `git worktree add`.
-Compare resolved path identity using host-appropriate semantics, not raw path
-strings. The default `cwd` may equal the worktree root or be inside it; running
-Git from that default `cwd` must resolve to the intended worktree root.
-An intended host-managed detached HEAD satisfies the Git-state component; do
-not create a branch merely to make that state look like a generic checkout.
-
-If an unbound manual worktree already exists, preserve it and report its exact
-path, `HEAD`, branch, status, and ownership evidence. Dirty, untracked, or
-ownership-unknown state is not auto-migrated, deleted, stashed, reset, or
-overwritten. A later commit/patch transfer follows normal Git authorization and
-must be verified in the new bound task before cleanup is offered.
-
-### Generic Git fallback
-
-Use the shell path below only when trusted evidence positively classifies the
-current host/CLI surface as `non-managed`. An `unknown` classification fails
-closed; an absent native tool or missing binding metadata is not
-generic-fallback evidence.
-
-```bash
-# Existing branch
+```powershell
+# 复用已有分支
 git worktree add <exact-path> <branch>
 
-# New independently justified branch
+# 确实需要独立分支时
 git worktree add -b <branch> <exact-path> <start-point>
 ```
 
-Read back `git worktree list --porcelain`, the new worktree's `HEAD`/branch, and
-its status. Do not use force flags. A command-level `workdir` may target this
-checkout on a generic host, but it never proves managed task binding.
+不要使用 force 参数。创建后读回：
 
-## Step 4: Authority-Led Setup and Baseline
+```powershell
+git worktree list --porcelain
+git -C <exact-path> status --short --branch
+git -C <exact-path> rev-parse --abbrev-ref HEAD
+```
 
-Read the project's install docs, lockfiles, and existing setup scripts. Run
-only setup the project explicitly requires. Do not infer `npm install`,
-`cargo build`, `pip install`, `poetry install`, or dependency downloads merely
-from manifest presence.
+核对 worktree 路径、`HEAD`/分支、状态与记录一致；路径按实际解析后的身份比较。若目录/分支已存在或状态不符，停下报告，不覆盖、不强制。
 
-Run the smallest relevant baseline verification. If setup or tests fail, report
-the exact failure and preserve the worktree; do not hide it by mutating unrelated
-files.
+## 第 4 步：按项目授权初始化与基线验证
 
-## Step 5: Handoff and Cleanup Ownership
+读项目安装文档、锁文件与现有 setup 脚本；只运行项目明确要求的 setup。不要仅因看到清单就推断需要 `npm install`、`cargo build`、`pip install`、`poetry install` 或下载依赖。
 
-Report the exact path, branch, start `HEAD`, baseline result, owner, and cleanup
-trigger. The creating coordinator remains responsible until it proves cleanup
-or explicitly hands ownership off.
+运行最小相关基线检查。若 setup 或测试失败，报告真实失败、保留 worktree；不通过改无关文件掩盖。
 
-Use `finishing-a-development-branch` after the task commit or integration
-decision. A worktree may usually be removed while its unmerged branch remains;
-an open PR does not require a permanent checkout.
+## 第 5 步：交接、保护与清理归属
 
-## Red Flags
+报告准确路径、分支、起始 `HEAD`、基线结果、负责者与清理条件。创建协调者负责到证明清理完毕或明确移交为止。
 
-Never:
+- 未提交、未推送、未合并的成果必须保留；不在未确认前汇总丢弃或强删。
+- 允许移除一个干净且任务专属的临时 worktree 时，先确认它没有上述成果、路径确实属于本任务，再用 `git worktree remove <exact-path>`；不要删除当前工作目录，不运行全局 `git worktree prune` 或 routine `--force`。
+- Windows 上若 Git 已注销 worktree 但目录被锁，重新核对注册与准确路径；仅清理已证明属于任务且干净的残留，否则保留并报告锁/路径，绝不扩大删除范围。
+- 需要合并/推送/建 PR/删除分支时，转交 `finishing-a-development-branch` 并按其授权规则处理（推送、PR、远端删除、强推、丢弃均须用户明确授权）。
 
-- create a worktree only because a task modifies code;
-- modify `.gitignore` merely to make worktree creation possible;
-- install dependencies blindly;
-- create one worktree per subagent;
-- treat Git readback, a path prefix, or command-level `workdir` as proof of
-  managed task binding;
-- use shell worktree creation merely because a host-native capability is
-  deferred, UI-only, or absent from the initial tool list;
-- run global prune or force cleanup as routine hygiene;
-- remove dirty, untracked, locked, user-owned, or ownership-unknown resources.
+## 红旗
 
-## Integration
+绝不：
 
-Called conditionally by planning/execution workflows only after the necessity
-decision. Pairs with `finishing-a-development-branch` for evidence-led cleanup.
+- 仅因为任务要改代码就建 worktree；
+- 为建 worktree 修改 `.gitignore`；
+- 盲装依赖；
+- 每个子代理建一个 worktree 或嵌套 worktree；
+- 把 Git 读回、路径前缀或命令级 `workdir` 当作某种“托管绑定”证据，或要求不存在的特定宿主托管分类才敢操作；
+- 把 force/prune/强删当日常卫生；
+- 删除脏、未跟踪、被锁、用户所有或归属不明的资源。
+
+## 配合
+
+由计划/执行流程在必要性判断后按需调用；与 `finishing-a-development-branch` 配合，以最新验证证据决定集成和清理。

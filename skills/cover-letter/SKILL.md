@@ -1,6 +1,6 @@
 ---
 name: cover-letter
-description: Submission cover-letter assistant for existing LaTeX manuscripts. Use to generate, optimize, align-check, preflight, and journal-fit-check cover letters against paper evidence, novelty claims, and target venue expectations. Also handles Chinese requests (写投稿信 / 致编辑信). Do not use for editing main.tex, full manuscript audit, bibliography search, or a job-application 求职信.
+description: "Submission cover-letter assistant for existing LaTeX manuscripts. 中文触发：写投稿信、给编辑的信/致编辑信、生成/优化投稿信、把投稿信与稿件对齐核对、检查新颖性主张、投稿前预检、期刊适配检查。Use to generate, optimize, align-check, preflight, and journal-fit-check cover letters against paper evidence, novelty claims, and target venue expectations. Do not use for editing main.tex, full manuscript audit, bibliography search, or a job-application 求职信。"
 when_to_use: >-
   Trigger on "write a cover letter", "journal submission letter", "align the cover letter with my manuscript",
   "check novelty claims", "preflight before submission", "fit for Nature/IEEE/Elsevier",

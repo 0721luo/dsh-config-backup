@@ -1,6 +1,6 @@
 ---
 name: paper-audit
-description: Reviewer-style audit and submission gate for academic papers in .tex, .typ, or .pdf. Use for peer-review critique, readiness/gate decisions, blocker triage, revision roadmaps, journal-style reports, re-audits, and under-claim / self-weakening prose signals. Do not use for source editing, sentence polishing, bibliography search, or compile repair.
+description: "Reviewer-style audit and submission gate for academic papers in .tex, .typ, or .pdf. 中文触发：审稿、模拟同行评审、投稿门控、投稿前体检、看看能不能投、出审稿意见、找主要/次要问题与修改优先级、复审。Use for peer-review critique, readiness/gate decisions, blocker triage, revision roadmaps, journal-style reports, re-audits, and under-claim / self-weakening prose signals. Do not use for source editing, sentence polishing, bibliography search, or compile repair."
 when_to_use: >-
   Trigger on "review my paper", "act as a reviewer", "simulate peer review", "audit this paper",
   "审稿", "投稿门控", "投稿前体检", "把把关", "看看能不能投", "出审稿意见",

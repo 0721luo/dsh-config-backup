@@ -4,7 +4,15 @@
  * It registers the page type (`kind: 'quota'`) that `openTab` names, the body
  * that renders under that kind's implementation id, and one guide card so the
  * page is reachable from the sidebar's start page. The numbers come from the
- * Host half over a same-origin route; the page never sees a credential.
+ * Host half over a document-relative route; the page never sees a credential.
+ *
+ * Dual runtime: in `dsh web` the page is served from the Host, so a plain fetch
+ * of the document-relative route is same-origin. In DSH Desktop the page is a
+ * static document (e.g. `dsh-app://app/`) whose shell forwards document-relative
+ * requests to its owned Host, authenticated by the shell. The official
+ * `dsh-deepseek-chat-import` client resolves routes the same way
+ * (`new URL(route, document.baseURI)` + native fetch); older shells that expose
+ * `__DSH_TRANSPORT__.fetch` are honoured when present.
  *
  * Refresh beats: the body loads when it mounts, then once a minute — but only
  * while the page is on screen (document visible and the tab actually painted),
@@ -12,19 +20,25 @@
  * and the Host's own cache.
  */
 window.__ModuleLoader__.load({
-  id: '@local/dsh-quota-sidebar',
+  id: 'dsh-quota-sidebar',
   factory(require) {
     const React = require('react')
     const h = React.createElement
 
     /** Package identity; also the tab implementation id and the slot key. */
-    const PKG = '@local/dsh-quota-sidebar'
+    const PKG = 'dsh-quota-sidebar'
     /** Locale namespace owned by this package. */
     const NS = 'quotaSidebar'
     /** Page type opened for the quota tab. */
     const KIND = 'quota'
-    /** The Host route this page reads. */
-    const SNAPSHOT_PATH = '/dsh-quota/snapshot'
+    /**
+     * The Host route this page reads, relative on purpose: the Host serves the
+     * route at `/dsh-quota/snapshot`, while the browser resolves it against the
+     * document base so a sub-path mount and the Desktop static page both work.
+     */
+    const SNAPSHOT_ROUTE = 'dsh-quota/snapshot'
+    /** agy window render order: the 5-hour cap above the weekly cap. */
+    const WINDOW_ORDER = { '5h': 0, weekly: 1 }
     /** The automatic refresh beat. */
     const BEAT_MS = 60_000
     /** Two loads closer together than this are the same load. */
@@ -34,18 +48,26 @@ window.__ModuleLoader__.load({
     const zh = {
       'tab.title': '额度',
       'guide.title': '额度',
-      'guide.description': 'DeepSeek / OpenCode Go / Codex 的剩余额度与到期时间',
+      'guide.description': 'DeepSeek / OpenCode Go / Codex / Antigravity 的剩余额度与到期时间',
       'panel.aria': '额度概览',
       'refresh': '刷新',
       'refreshing': '正在刷新…',
       'updated': '更新于 {time}',
       'stale': '上次成功 {time}',
       'loading': '正在读取额度…',
-      'empty': '三家额度都还没读到。',
-      'foot': '数据直接来自三家官方接口；面板显示期间每 60 秒自动刷新。',
+      'empty': '各家额度都还没读到。',
+      'foot': '数据直接来自各家官方接口或命令行工具；面板显示期间每 60 秒自动刷新。',
       'source.deepseek': 'DeepSeek API',
       'source.opencode': 'OpenCode Go',
       'source.codex': 'Codex',
+      'source.agy': 'Antigravity（agy）',
+      'window.weekly': '每周',
+      'window.5h': '5 小时',
+      'agy.fetchedAt': '读取于 {time}',
+      'agy.cacheHint': '约每 5 分钟更新',
+      'stale.note': '本次刷新失败（{error}），显示的是 {time} 的成功值。',
+      'error.timeout': '请求超时（60 秒）',
+      'tag.agy': 'Antigravity CLI',
       'tag.prepaid': '预付费',
       'tag.subscription': '订阅',
       'tag.plan': '计划 {plan}',
@@ -76,6 +98,11 @@ window.__ModuleLoader__.load({
       'hint.NO_AUTH': '打开 Codex 完成登录后再刷新。',
       'hint.HTTP': '检查网络与代理设置。',
       'hint.NETWORK': '检查网络与代理设置。',
+      'hint.NO_CLI': '安装 Antigravity CLI（v1.5.22+）并确认 agy 在 PATH 中，或设置环境变量 DSH_QUOTA_AGY_BIN 指向 agy.exe。',
+      'hint.AGY_TIMEOUT': '稍后重试；若持续超时，先在终端执行 agy usage 看是否卡在登录或网络。',
+      'hint.AGY_EXIT': '在终端执行 agy usage --json 检查登录状态与 CLI 版本（需 v1.5.22+）。',
+      'hint.AGY_STATUS': '在终端执行 agy usage --json 检查登录状态与 CLI 版本（需 v1.5.22+）。',
+      'hint.BAD_OUTPUT': '确认 Antigravity CLI 版本（需 v1.5.22+ 支持 agy usage --json）。',
       'hint.default': '稍后重试；若持续失败，确认插件仍处于启用状态。',
       'relative.soon': '即将',
       'relative.minutes': '{n} 分钟',
@@ -89,7 +116,7 @@ window.__ModuleLoader__.load({
     const en = {
       'tab.title': 'Quota',
       'guide.title': 'Quota',
-      'guide.description': 'Remaining quota and expiry for DeepSeek, OpenCode Go and Codex',
+      'guide.description': 'Remaining quota and expiry for DeepSeek, OpenCode Go, Codex and Antigravity',
       'panel.aria': 'Quota overview',
       'refresh': 'Refresh',
       'refreshing': 'Refreshing…',
@@ -97,10 +124,18 @@ window.__ModuleLoader__.load({
       'stale': 'Last good {time}',
       'loading': 'Reading quota…',
       'empty': 'No provider reading yet.',
-      'foot': 'Read directly from the three official APIs; refreshes every 60 s while this panel is shown.',
+      'foot': 'Read directly from each official API or CLI; refreshes every 60 s while this panel is shown.',
       'source.deepseek': 'DeepSeek API',
       'source.opencode': 'OpenCode Go',
       'source.codex': 'Codex',
+      'source.agy': 'Antigravity (agy)',
+      'window.weekly': 'Weekly',
+      'window.5h': '5-hour',
+      'agy.fetchedAt': 'Read at {time}',
+      'agy.cacheHint': 'refreshed about every 5 min',
+      'stale.note': 'Refresh failed ({error}); showing the {time} reading.',
+      'error.timeout': 'Request timed out (60 s)',
+      'tag.agy': 'Antigravity CLI',
       'tag.prepaid': 'Prepaid',
       'tag.subscription': 'Subscription',
       'tag.plan': '{plan} plan',
@@ -131,6 +166,11 @@ window.__ModuleLoader__.load({
       'hint.NO_AUTH': 'Sign in to Codex, then refresh.',
       'hint.HTTP': 'Check the network and proxy settings.',
       'hint.NETWORK': 'Check the network and proxy settings.',
+      'hint.NO_CLI': 'Install the Antigravity CLI (v1.5.22+) so agy is on PATH, or set DSH_QUOTA_AGY_BIN to agy.exe.',
+      'hint.AGY_TIMEOUT': 'Retry later; if it keeps timing out, run agy usage in a terminal to check login and network.',
+      'hint.AGY_EXIT': 'Run agy usage --json in a terminal to check login state and CLI version (v1.5.22+).',
+      'hint.AGY_STATUS': 'Run agy usage --json in a terminal to check login state and CLI version (v1.5.22+).',
+      'hint.BAD_OUTPUT': 'Check the Antigravity CLI version (needs v1.5.22+ for agy usage --json).',
       'hint.default': 'Retry later; if it keeps failing, confirm the plugin is still enabled.',
       'relative.soon': 'moments',
       'relative.minutes': '{n} min',
@@ -250,8 +290,10 @@ window.__ModuleLoader__.load({
     const METER_SEGMENTS = 24
 
     /** A usage bar plus its two lines of copy. */
-    function Window({ window, t, now }) {
-      const percent = typeof window.percent === 'number' ? window.percent : null
+    function Window({ window: entry, t, now }) {
+      // Newer sources send a language-neutral kind; older ones carry a Chinese label.
+      const label = typeof entry.kind === 'string' && entry.kind !== '' ? t(`window.${entry.kind}`) : entry.label
+      const percent = typeof entry.percent === 'number' ? entry.percent : null
       const used = percent === null ? 0 : Math.min(100, Math.max(0, percent))
       const tone = percentTone(percent)
       // Segmented meter painted with `currentColor`: the text colour is always
@@ -268,19 +310,19 @@ window.__ModuleLoader__.load({
       }
       return h('div', { className: 'dqs-window', 'data-tone': tone },
         h('div', { className: 'dqs-window-head' },
-          h('span', { className: 'dqs-window-name' }, window.label),
+          h('span', { className: 'dqs-window-name' }, label),
           h('span', { className: 'dqs-window-used' },
             percent === null ? t('label.used', { percent: '—' }) : t('label.used', { percent: String(Math.round(percent)) }),
-            window.limited === true ? h('span', { className: 'dqs-window-flag' }, t('window.limited')) : null)),
+            entry.limited === true ? h('span', { className: 'dqs-window-flag' }, t('window.limited')) : null)),
         h('div', {
           className: 'dqs-meter',
           role: 'progressbar',
           'aria-valuemin': 0,
           'aria-valuemax': 100,
           'aria-valuenow': Math.round(used),
-          'aria-label': `${window.label} ${Math.round(used)}%`,
+          'aria-label': `${label} ${Math.round(used)}%`,
         }, segments),
-        h('div', { className: 'dqs-window-foot' }, formatWhen(window.resetsAt, t, now)))
+        h('div', { className: 'dqs-window-foot' }, formatWhen(entry.resetsAt, t, now)))
     }
 
     /** The card frame every provider shares. */
@@ -363,10 +405,40 @@ window.__ModuleLoader__.load({
         })))
     }
 
+    /** Antigravity CLI (agy): per model group, 5-hour cap above the weekly cap. */
+    function AgyCard({ provider, t, now }) {
+      if (provider.ok !== true) return h(FailedCard, { name: t('source.agy'), provider, t })
+      const groups = Array.isArray(provider.groups) ? provider.groups : []
+      const blocks = []
+      groups.forEach((group, index) => {
+        blocks.push(h('div', { className: 'dqs-group-name', key: `group-${index}` }, group.name))
+        // Display concern only: the Host sends buckets in whatever order the CLI
+        // reports them; the card always shows 5h first, then weekly.
+        const windows = (Array.isArray(group.windows) ? group.windows : [])
+          .slice()
+          .sort((left, right) => (WINDOW_ORDER[left.kind] ?? 2) - (WINDOW_ORDER[right.kind] ?? 2))
+        for (const entry of windows) {
+          blocks.push(h(Window, { key: `window-${index}-${entry.key}`, window: entry, t, now }))
+        }
+        blocks.push(h('div', { className: 'dqs-rows', key: `expiry-${index}` },
+          h(Row, {
+            label: t('label.expiry'),
+            value: typeof group.weeklyResetsAt === 'number' && Number.isFinite(group.weeklyResetsAt)
+              ? `${formatWhen(group.weeklyResetsAt, t, now)} · ${t('expiry.weekly')}`
+              : '—',
+          })))
+      })
+      return h(Card, { title: t('source.agy'), tag: t('tag.agy'), tone: 'ok' },
+        blocks,
+        h('p', { className: 'dqs-note dqs-small' },
+          `${t('agy.fetchedAt', { time: formatClock(provider.fetchedAt) })} · ${t('agy.cacheHint')}`))
+    }
+
     const CARDS = {
       deepseek: DeepSeekCard,
       opencode: OpenCodeCard,
       codex: CodexCard,
+      agy: AgyCard,
     }
 
     /** The tab body. */
@@ -385,12 +457,30 @@ window.__ModuleLoader__.load({
         lastLoadRef.current = Date.now()
         setState(previous => ({ ...previous, status: previous.payload === null ? 'loading' : 'refreshing', error: null }))
         try {
-          const response = await fetch(`${SNAPSHOT_PATH}${force ? '?force=1' : ''}`, {
-            headers: { accept: 'application/json' },
-            cache: 'no-store',
-          })
-          if (!response.ok) throw new Error(t('error.http', { status: String(response.status) }))
-          const payload = await response.json()
+          const controller = new AbortController()
+          const timer = setTimeout(() => controller.abort(), 60_000)
+          let response
+          let payload
+          try {
+            // Resolve against the served document: same-origin in dsh web, the
+            // static page's own scheme in DSH Desktop (its shell forwards it).
+            const url = new URL(`${SNAPSHOT_ROUTE}${force ? '?force=1' : ''}`, document.baseURI).href
+            const carrier = globalThis.__DSH_TRANSPORT__?.fetch
+            const send = typeof carrier === 'function'
+              ? (input, init) => carrier.call(globalThis.__DSH_TRANSPORT__, input, init)
+              : (input, init) => fetch(input, init)
+            response = await send(url, {
+              headers: { accept: 'application/json' },
+              signal: controller.signal,
+            })
+            if (!response.ok) throw new Error(t('error.http', { status: String(response.status) }))
+            payload = await response.json()
+          } catch (error) {
+            if (error instanceof Error && error.name === 'AbortError') throw new Error(t('error.timeout'))
+            throw error
+          } finally {
+            clearTimeout(timer)
+          }
           if (payload === null || typeof payload !== 'object' || !Array.isArray(payload.providers)) {
             throw new Error(t('error.shape'))
           }
@@ -407,7 +497,8 @@ window.__ModuleLoader__.load({
       }, [t])
 
       React.useEffect(() => {
-        load(true)
+        // First read goes through the Host cache: do not force a slow CLI spawn.
+        load(false)
         const beat = setInterval(() => {
           if (typeof document !== 'undefined' && document.visibilityState !== 'visible') return
           if (!paintedRef.current) return
@@ -479,7 +570,15 @@ window.__ModuleLoader__.load({
             : providers.map((provider) => {
               const render = CARDS[provider.id]
               if (render === undefined) return null
-              return h(render, { key: provider.id, provider, t, now })
+              return h(React.Fragment, { key: provider.id },
+                h(render, { provider, t, now }),
+                provider.stale === true
+                  ? h('p', { className: 'dqs-stale', role: 'status' },
+                    t('stale.note', {
+                      error: typeof provider.staleReason === 'string' ? provider.staleReason : t('error.title'),
+                      time: formatClock(provider.fetchedAt),
+                    }))
+                  : null)
             }),
 
         h('p', { className: 'dqs-foot' }, t('foot'))))
@@ -545,6 +644,9 @@ window.__ModuleLoader__.load({
 .dqs-segment{flex:1 1 0;min-width:0;height:0;border-top:4px solid var(--dsw-alias-border-l2,#6b7280);border-radius:2px;opacity:.35}
 .dqs-segment[data-on]{border-top-color:var(--dsw-alias-label-primary,#e8eaed);opacity:1}
 .dqs-window-foot{color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.4}
+.dqs-group-name{margin-top:2px;margin-bottom:-4px;font-size:12px;line-height:1.4;font-weight:600}
+.dqs-small{font-size:10px}
+.dqs-stale{margin:-4px 12px 12px;color:var(--dsw-alias-state-warn-primary);font-size:11px;line-height:1.45}
 .dqs-error-text{margin:0;color:var(--dsw-alias-state-error-primary);font-size:12px;line-height:1.5}
 .dqs-error-hint{margin:0;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.45}
 .dqs-note{margin:0;color:var(--dsw-alias-label-secondary);font-size:11px;line-height:1.45}
